@@ -2,14 +2,6 @@ import type { Roadmap } from "@/types/roadmap";
 
 export const comingSoon: Roadmap[] = [
   {
-    slug: "backend",
-    title: "Backend Engineering",
-    description: "APIs, authentication, services, testing and deployment.",
-    icon: "server",
-    status: "soon",
-    planned: ["REST and GraphQL", "Auth", "Testing", "Queues", "Deployment"],
-  },
-  {
     slug: "ai-engineering",
     title: "AI Engineering",
     description:
