@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import Markdown, { type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { NoteDoneButton } from "@/components/roadmap/note-done-button";
+import { NotePager } from "@/components/roadmap/note-pager";
 import { getRoadmap } from "@/data";
-import { getNote, listNotes } from "@/lib/content";
+import { getNote, listNotes, noteKeys } from "@/lib/content";
 import { getSections, headingId } from "@/lib/headings";
-import { itemKey } from "@/lib/roadmap";
+import { getNoteNeighbours, itemKey } from "@/lib/roadmap";
 
 export const instant = false;
 
@@ -76,6 +77,13 @@ export default async function NotePage({ params }: { params: Params }) {
 
   const id = itemKey(slug, found.section.id, found.group.id, found.topic.id);
 
+  const { previous, next } = getNoteNeighbours(
+    found.roadmap,
+    noteKeys(slug),
+    group,
+    topic,
+  );
+
   const sections = getSections(note.body);
 
   return (
@@ -124,6 +132,13 @@ export default async function NotePage({ params }: { params: Params }) {
               </Link>
             </div>
           </div>
+          <NotePager
+            groupId={group}
+            roadmapHref={`/roadmaps/${slug}`}
+            roadmapTitle={found.roadmap.title}
+            previous={previous}
+            next={next}
+          />
         </article>
 
         {sections.length > 1 && (
