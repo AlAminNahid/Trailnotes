@@ -7,7 +7,7 @@ Trailnotes is a developer learning site that puts two things in one place:
 - **Roadmaps.** Every topic and subtopic you need to learn, in the right order, with practice problems linked to LeetCode.
 - **Notes.** A short, easy-to-read note for each topic that explains the concept in plain words, with a small example. Programming Fundamentals examples use C++, and Backend Engineering uses Node.js.
 
-You can tick topics off as you go and see your progress on every roadmap.
+Every note ends with links to the previous and next note, so you can read a roadmap from start to finish.
 
 ## Roadmaps
 
@@ -95,11 +95,11 @@ src/
 ├── components/
 │   ├── ui/                 # shadcn/ui components (generated)
 │   ├── layout/             # sidebar, top bar, theme toggle
-│   ├── roadmap/            # topic groups, problem rows, progress, note button
-│   └── home/               # hero, stats, roadmap cards
+│   ├── roadmap/            # topic groups, topic and problem rows, note links
+│   └── home/               # hero, roadmap cards
 ├── data/                   # roadmap topics and problems, one typed file each
-├── hooks/                  # progress tracking, remembered open groups
-├── lib/                    # helpers: notes loader, storage, cn()
+├── hooks/                  # remembered open groups
+├── lib/                    # helpers: notes loader, roadmap order, cn()
 └── types/                  # shared TypeScript types
 ```
 
@@ -108,17 +108,13 @@ src/
 The theme is defined in `src/app/globals.css` with shadcn CSS variables.
 
 - **Surfaces:** neutral. Light mode is a plain light grey with white cards. Dark mode is a soft charcoal grey.
-- **Accent:** purple, used for primary buttons, checkmarks, progress bars, focus rings and charts.
+- **Accent:** purple, used for primary buttons, focus rings and charts.
 - **Switching:** `next-themes` adds the `.dark` class, follows the system setting by default and remembers the choice.
-
-## Progress tracking
-
-There is no login. Your checked topics and problems are saved in the browser's local storage, on the device you are using. Clearing site data, or opening the site in another browser or on another device, starts from zero.
 
 ## Adding shadcn components
 
 ```bash
-npx shadcn@latest add card checkbox
+npx shadcn@latest add card
 ```
 
 Components are added to `src/components/ui/`. After adding one, check that it imports `cn` from `@/lib/utils` and that its state styles match the Radix `data-state` attributes.

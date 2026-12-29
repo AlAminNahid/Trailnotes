@@ -1,7 +1,9 @@
-import { ContinueButton } from "./continue-button";
+import { ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { RoadmapSummary } from "@/lib/roadmap";
 
-export function Hero({ live }: { live: RoadmapSummary[] }) {
+export function Hero({ start }: { start: RoadmapSummary }) {
   return (
     <section className="grid items-center gap-6 rounded-2xl border bg-card p-6 text-card-foreground sm:p-9 md:grid-cols-[1fr_auto]">
       <div>
@@ -9,11 +11,17 @@ export function Hero({ live }: { live: RoadmapSummary[] }) {
           Know exactly what to study next.
         </h1>
         <p className="max-w-xl text-base text-muted-foreground">
-          Trailnotes gives you a clear roadmap of every topic, in the right
-          order, with short, easy notes that explain each concept. Learn, check
-          it off and track your progress, all in one place.
+          Pick a roadmap and follow it from the first topic to the last. Every
+          topic has a note that explains the idea in plain language with
+          examples, and the DSA roadmap adds LeetCode problems for practice.
+          When you finish a note, the next one is a click away.
         </p>
-        <ContinueButton live={live} />
+        <Button asChild size="lg" className="mt-5 h-10 px-4 text-sm">
+          <Link href={`/roadmaps/${start.slug}`}>
+            Start learning
+            <ArrowRight data-icon="inline-end" />
+          </Link>
+        </Button>
       </div>
       <svg
         className="hidden size-36 text-primary md:block"

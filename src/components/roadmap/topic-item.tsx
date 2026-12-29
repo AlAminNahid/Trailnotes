@@ -1,23 +1,14 @@
-import { BookOpen, CircleCheck } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import Link from "next/link";
-import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Topic } from "@/types/roadmap";
 
 export function TopicItem({
-  id,
   topic,
-  done,
-  ready,
   noteHref,
-  onToggle,
 }: {
-  id: string;
   topic: Topic;
-  done: boolean;
-  ready: boolean;
   noteHref?: string;
-  onToggle: () => void;
 }) {
   return (
     <div
@@ -26,16 +17,6 @@ export function TopicItem({
         noteHref && "hover:bg-muted/60",
       )}
     >
-      <Checkbox
-        id={id}
-        checked={ready && done}
-        onCheckedChange={onToggle}
-        aria-label={`Mark "${topic.title}" as done`}
-        className={cn(
-          "z-10 mt-0.5 size-5 cursor-pointer rounded-md transition-opacity [&_svg]:size-3.5",
-          !ready && "opacity-0",
-        )}
-      />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px]">
           {noteHref ? (
@@ -45,12 +26,6 @@ export function TopicItem({
             </Link>
           ) : (
             topic.title
-          )}
-          {ready && done && (
-            <CircleCheck
-              className="ml-2 inline size-4 align-text-bottom text-primary"
-              aria-hidden="true"
-            />
           )}
         </span>
         {topic.subtopics && (

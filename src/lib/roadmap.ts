@@ -1,25 +1,16 @@
 import type { Roadmap, RoadmapIcon } from "@/types/roadmap";
 
-export function itemKey(
-  roadmap: string,
-  section: string,
-  group: string,
-  item: string,
-) {
-  return `${roadmap}:${section}:${group}:${item}`;
+function countItems(roadmap: Roadmap, kind: "topics" | "problems") {
+  let count = 0;
+  for (const section of roadmap.sections ?? []) {
+    if (section.kind !== kind) continue;
+    for (const group of section.groups) count += group.items.length;
+  }
+  return count;
 }
 
-export function getItemIds(roadmap: Roadmap, kind?: "topics" | "problems") {
-  const ids: string[] = [];
-  for (const section of roadmap.sections ?? []) {
-    if (kind && section.kind !== kind) continue;
-    for (const group of section.groups) {
-      for (const item of group.items) {
-        ids.push(itemKey(roadmap.slug, section.id, group.id, item.id));
-      }
-    }
-  }
-  return ids;
+export function plural(count: number, noun: string) {
+  return `${count} ${noun}${count === 1 ? "" : "s"}`;
 }
 
 export interface RoadmapSummary {
@@ -28,8 +19,8 @@ export interface RoadmapSummary {
   description: string;
   icon: RoadmapIcon;
   status: Roadmap["status"];
-  itemIds: string[];
-  problemIds: string[];
+  topicCount: number;
+  problemCount: number;
 }
 
 export function summarise(roadmap: Roadmap): RoadmapSummary {
@@ -39,13 +30,9 @@ export function summarise(roadmap: Roadmap): RoadmapSummary {
     description: roadmap.description,
     icon: roadmap.icon,
     status: roadmap.status,
-    itemIds: getItemIds(roadmap),
-    problemIds: getItemIds(roadmap, "problems"),
+    topicCount: countItems(roadmap, "topics"),
+    problemCount: countItems(roadmap, "problems"),
   };
-}
-
-export function percent(done: number, total: number) {
-  return total === 0 ? 0 : Math.round((done / total) * 100);
 }
 
 export interface NoteLink {

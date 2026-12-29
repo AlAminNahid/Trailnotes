@@ -1,6 +1,5 @@
 import { Hero } from "@/components/home/hero";
 import { RoadmapCard } from "@/components/home/roadmap-card";
-import { Stats } from "@/components/home/stats";
 import { roadmaps } from "@/data";
 import { summarise } from "@/lib/roadmap";
 
@@ -10,10 +9,7 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-4">
-        <Hero live={live} />
-        <Stats live={live} />
-      </div>
+      <Hero start={live[0]} />
       <section>
         <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
           Roadmaps

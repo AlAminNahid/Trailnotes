@@ -1,14 +1,11 @@
 import { ChevronDown } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
 export function TopicGroup({
   index,
   title,
   note,
-  done,
-  total,
-  ready,
+  count,
   open,
   onToggleOpen,
   children,
@@ -16,15 +13,11 @@ export function TopicGroup({
   index: number;
   title: string;
   note?: string;
-  done: number;
-  total: number;
-  ready: boolean;
+  count: string;
   open: boolean;
   onToggleOpen: () => void;
   children: React.ReactNode;
 }) {
-  const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-
   return (
     <section className="overflow-hidden rounded-xl border bg-card text-card-foreground shadow-xs">
       <button
@@ -37,19 +30,7 @@ export function TopicGroup({
           {index}
         </span>
         <h2 className="flex-1 text-base font-semibold">{title}</h2>
-        <span
-          className={cn(
-            "text-xs tabular-nums text-muted-foreground transition-opacity",
-            !ready && "opacity-0",
-          )}
-        >
-          {done}/{total}
-        </span>
-        <Progress
-          value={ready ? pct : 0}
-          className="hidden h-1 w-16 sm:block"
-          aria-label={`${title} progress`}
-        />
+        <span className="text-xs text-muted-foreground">{count}</span>
         <ChevronDown
           className={cn(
             "size-[18px] shrink-0 text-muted-foreground transition-transform",

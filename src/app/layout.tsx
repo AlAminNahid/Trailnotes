@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Trailnotes",
   },
   description:
-    "A developer roadmap with easy, beginner-friendly notes: every topic and practice problem in the right order, plus progress tracking, all in one place.",
+    "A developer roadmap with easy, beginner-friendly notes: every topic in the right order, explained in plain language with examples, plus LeetCode problems for practice.",
   applicationName: "Trailnotes",
   openGraph: {
     title: "Trailnotes",

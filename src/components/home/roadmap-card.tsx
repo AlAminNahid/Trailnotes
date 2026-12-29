@@ -1,18 +1,10 @@
-"use client";
-
 import Link from "next/link";
 import { RoadmapIconView } from "@/components/layout/roadmap-icon";
-import { Progress } from "@/components/ui/progress";
-import { useProgress } from "@/hooks/use-progress";
-import { percent, type RoadmapSummary } from "@/lib/roadmap";
+import { plural, type RoadmapSummary } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
 export function RoadmapCard({ roadmap }: { roadmap: RoadmapSummary }) {
-  const { ready, countDone } = useProgress();
   const soon = roadmap.status === "soon";
-  const total = roadmap.itemIds.length;
-  const done = countDone(roadmap.itemIds);
-  const pct = percent(done, total);
 
   return (
     <Link
@@ -32,19 +24,11 @@ export function RoadmapCard({ roadmap }: { roadmap: RoadmapSummary }) {
       {soon ? (
         <p className="text-xs text-muted-foreground">Coming soon</p>
       ) : (
-        <div className={cn("transition-opacity", !ready && "opacity-0")}>
-          <Progress
-            value={ready ? pct : 0}
-            className="h-1.5"
-            aria-label={`${roadmap.title} progress`}
-          />
-          <p className="mt-2 flex justify-between text-xs text-muted-foreground">
-            <span>
-              {done} of {total} done
-            </span>
-            <span className="tabular-nums">{pct}%</span>
-          </p>
-        </div>
+        <p className="text-xs text-muted-foreground">
+          {plural(roadmap.topicCount, "topic")}
+          {roadmap.problemCount > 0 &&
+            ` · ${plural(roadmap.problemCount, "problem")}`}
+        </p>
       )}
     </Link>
   );

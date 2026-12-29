@@ -3,12 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown, { type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { NoteDoneButton } from "@/components/roadmap/note-done-button";
 import { NotePager } from "@/components/roadmap/note-pager";
 import { getRoadmap } from "@/data";
 import { getNote, listNotes, noteKeys } from "@/lib/content";
 import { getSections, headingId } from "@/lib/headings";
-import { getNoteNeighbours, itemKey } from "@/lib/roadmap";
+import { getNoteNeighbours } from "@/lib/roadmap";
 
 export const instant = false;
 
@@ -75,8 +74,6 @@ export default async function NotePage({ params }: { params: Params }) {
   const note = getNote(slug, group, topic);
   if (!found || !note) notFound();
 
-  const id = itemKey(slug, found.section.id, found.group.id, found.topic.id);
-
   const { previous, next } = getNoteNeighbours(
     found.roadmap,
     noteKeys(slug),
@@ -122,8 +119,7 @@ export default async function NotePage({ params }: { params: Params }) {
               </Markdown>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 border-t pt-5">
-              <NoteDoneButton id={id} />
+            <div className="border-t pt-5">
               <Link
                 href={`/roadmaps/${slug}`}
                 className="text-sm text-muted-foreground hover:text-foreground"
