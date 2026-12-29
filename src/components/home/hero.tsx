@@ -11,10 +11,10 @@ export function Hero({ start }: { start: RoadmapSummary }) {
           Know exactly what to study next.
         </h1>
         <p className="max-w-xl text-base text-muted-foreground">
-          Pick a roadmap and follow it from the first topic to the last. Every
+          Pick a subject and follow it from the first topic to the last. Every
           topic has a note that explains the idea in plain language with
-          examples, and the DSA roadmap adds LeetCode problems for practice.
-          When you finish a note, the next one is a click away.
+          examples, and Data Structures and Algorithms adds LeetCode problems
+          for practice. When you finish a note, the next one is a click away.
         </p>
         <Button asChild size="lg" className="mt-5 h-10 px-4 text-sm">
           <Link href={`/roadmaps/${start.slug}`}>

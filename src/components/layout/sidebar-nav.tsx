@@ -18,9 +18,9 @@ export function SidebarNav({
   return (
     <div>
       <p className="mb-1 px-2.5 text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
-        Roadmaps
+        Subjects
       </p>
-      <nav className="flex flex-col gap-0.5" aria-label="Roadmaps">
+      <nav className="flex flex-col gap-0.5" aria-label="Subjects">
         {summaries.map((s) => {
           const href = `/roadmaps/${s.slug}`;
           const active = pathname === href;

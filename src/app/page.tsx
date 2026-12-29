@@ -12,7 +12,7 @@ export default function HomePage() {
       <Hero start={live[0]} />
       <section>
         <h2 className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">
-          Roadmaps
+          Subjects
         </h2>
         <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {summaries.map((s) => (
