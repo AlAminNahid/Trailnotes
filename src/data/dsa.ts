@@ -75,26 +75,6 @@ export const dsa: Roadmap = {
             },
           ],
         },
-        {
-          id: "array-data-structure",
-          title: "Array data structure",
-          items: [
-            { id: "what-is-an-array", title: "What is an array?" },
-            {
-              id: "array-operations-and-their-time-complexity",
-              title: "Array operations and their time complexity",
-            },
-            {
-              id: "benefits-and-limitations-of-arrays",
-              title: "Benefits and limitations of arrays",
-            },
-            { id: "when-to-use-an-array", title: "When to use an array?" },
-            {
-              id: "what-is-a-multi-dimensional-array",
-              title: "What is a multi-dimensional array?",
-            },
-          ],
-        },
       ],
     },
     {
