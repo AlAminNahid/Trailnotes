@@ -3,7 +3,9 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { roadmaps } from "@/data";
+import { noteKeys } from "@/lib/content";
 import { summarise } from "@/lib/roadmap";
+import { buildSearchIndex } from "@/lib/search";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -53,7 +55,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <AppShell summaries={roadmaps.map(summarise)}>{children}</AppShell>
+          <AppShell
+            summaries={roadmaps.map(summarise)}
+            searchIndex={buildSearchIndex(roadmaps, noteKeys)}
+          >
+            {children}
+          </AppShell>
         </ThemeProvider>
       </body>
     </html>

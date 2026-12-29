@@ -1,9 +1,8 @@
 "use client";
 
-import { Menu, Search } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetContent,
@@ -12,10 +11,18 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import type { RoadmapSummary } from "@/lib/roadmap";
+import type { SearchItem } from "@/lib/search";
 import { SidebarContent } from "./sidebar-content";
+import { SiteSearch } from "./site-search";
 import { ThemeToggle } from "./theme-toggle";
 
-export function Topbar({ summaries }: { summaries: RoadmapSummary[] }) {
+export function Topbar({
+  summaries,
+  searchIndex,
+}: {
+  summaries: RoadmapSummary[];
+  searchIndex: SearchItem[];
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -43,18 +50,7 @@ export function Topbar({ summaries }: { summaries: RoadmapSummary[] }) {
         </SheetContent>
       </Sheet>
 
-      <div className="relative max-w-md flex-1">
-        <Search
-          className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <Input
-          type="search"
-          placeholder="Search topics and problems"
-          aria-label="Search topics and problems"
-          className="h-9 pl-9"
-        />
-      </div>
+      <SiteSearch items={searchIndex} />
 
       <div className="ml-auto">
         <ThemeToggle />
