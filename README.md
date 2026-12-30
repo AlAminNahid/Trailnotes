@@ -7,21 +7,21 @@ Trailnotes is a developer learning site that puts two things in one place:
 - **Roadmaps.** Every topic and subtopic you need to learn, in the right order, with practice problems linked to LeetCode.
 - **Notes.** A short, easy-to-read note for each topic that explains the concept in plain words, with a small example. Programming Fundamentals examples use C++, and Backend Engineering uses Node.js.
 
-Programming Fundamentals and Frontend Engineering notes also have check-yourself questions with answers, and small projects to build (seven in Fundamentals, nine in Frontend).
+Programming Fundamentals and Frontend Engineering notes also have check-yourself questions with answers, and small projects to build (seven in Fundamentals, thirteen in Frontend).
 
 Every note ends with links to the previous and next note, so you can read a roadmap from start to finish.
 
 ## Roadmaps
 
-| Roadmap                        | Roadmap page | Notes               |
-| ------------------------------ | ------------ | ------------------- |
-| Programming Fundamentals       | Live         | Complete            |
-| Data Structures and Algorithms | Live         | Theory done         |
-| System Design                  | Live         | Basics done         |
-| Frontend Engineering           | Live         | HTML, CSS, Tailwind |
-| Backend Engineering            | Live         | Fundamentals done   |
-| AI Engineering                 | Coming soon  | Planned             |
-| Databases                      | Coming soon  | Planned             |
+| Roadmap                        | Roadmap page | Notes              |
+| ------------------------------ | ------------ | ------------------ |
+| Programming Fundamentals       | Live         | Complete           |
+| Data Structures and Algorithms | Live         | Theory done        |
+| System Design                  | Live         | Basics done        |
+| Frontend Engineering           | Live         | HTML to TypeScript |
+| Backend Engineering            | Live         | Fundamentals done  |
+| AI Engineering                 | Coming soon  | Planned            |
+| Databases                      | Coming soon  | Planned            |
 
 Each live roadmap lists its topics in collapsible groups. A topic that has a note shows a **Notes** link that opens the note page.
 

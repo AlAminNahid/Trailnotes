@@ -4,7 +4,7 @@ export const frontend: Roadmap = {
   slug: "frontend",
   title: "Frontend Engineering",
   description:
-    "Everything that runs in the browser. It starts with HTML for structure and CSS for style, then Tailwind for faster styling.",
+    "Everything that runs in the browser: HTML for structure, CSS and Tailwind for style, and JavaScript and TypeScript for behaviour.",
   icon: "window",
   status: "live",
   sections: [
@@ -150,6 +150,81 @@ export const frontend: Roadmap = {
             {
               id: "project-dashboard",
               title: "Project: dashboard with dark mode",
+            },
+          ],
+        },
+        {
+          id: "javascript-and-typescript",
+          title: "JavaScript and TypeScript",
+          items: [
+            {
+              id: "what-are-javascript-and-typescript",
+              title: "What are JavaScript and TypeScript?",
+            },
+            {
+              id: "setting-up-and-running-both",
+              title: "Setting up and running both",
+            },
+            { id: "variables-and-types", title: "Variables and types" },
+            {
+              id: "numbers-text-and-operators",
+              title: "Numbers, text and operators",
+            },
+            { id: "conditions", title: "Conditions" },
+            { id: "loops", title: "Loops" },
+            { id: "functions", title: "Functions" },
+            { id: "arrays", title: "Arrays" },
+            { id: "objects", title: "Objects" },
+            { id: "project-shopping-bill", title: "Project: shopping bill" },
+            {
+              id: "describing-data-type-and-interface",
+              title: "Describing data: type and interface",
+            },
+            {
+              id: "this-or-that-union-types",
+              title: '"This or that": union types and null',
+            },
+            { id: "map-filter-and-reduce", title: "map, filter and reduce" },
+            {
+              id: "destructuring-spread-and-optional-chaining",
+              title: "Destructuring, spread and ?.",
+            },
+            { id: "modules", title: "Splitting code into modules" },
+            { id: "handling-errors", title: "Handling errors" },
+            {
+              id: "finding-and-changing-page-elements",
+              title: "Finding and changing page elements",
+            },
+            { id: "events-and-forms", title: "Events and forms" },
+            {
+              id: "saving-data-in-the-browser",
+              title: "Saving data in the browser",
+            },
+            { id: "project-to-do-list", title: "Project: to-do list" },
+            {
+              id: "promises-async-and-await",
+              title: "Promises, async and await",
+            },
+            { id: "getting-data-with-fetch", title: "Getting data with fetch" },
+            {
+              id: "project-search-app",
+              title: "Project: search app with live data",
+            },
+            { id: "scope-and-closures", title: "Scope and closures" },
+            { id: "classes-and-this", title: "Classes and this" },
+            { id: "generics", title: "Generics" },
+            { id: "useful-built-in-types", title: "Useful built-in types" },
+            {
+              id: "how-javascript-runs",
+              title: "How JavaScript runs: the event loop",
+            },
+            {
+              id: "typescript-in-a-real-project",
+              title: "TypeScript in a real project",
+            },
+            {
+              id: "project-expense-tracker",
+              title: "Project: expense tracker",
             },
           ],
         },
