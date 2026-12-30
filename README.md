@@ -7,7 +7,7 @@ Trailnotes is a developer learning site that puts two things in one place:
 - **Roadmaps.** Every topic and subtopic you need to learn, in the right order, with practice problems linked to LeetCode.
 - **Notes.** A short, easy-to-read note for each topic that explains the concept in plain words, with a small example. Programming Fundamentals examples use C++, and Backend Engineering uses Node.js.
 
-Programming Fundamentals and Frontend Engineering notes also have check-yourself questions with answers, and small projects to build (seven in Fundamentals, thirteen in Frontend).
+Programming Fundamentals and Frontend Engineering notes also have check-yourself questions with answers, and small projects to build (seven in Fundamentals, seventeen in Frontend).
 
 Every note ends with links to the previous and next note, so you can read a roadmap from start to finish.
 
@@ -18,7 +18,7 @@ Every note ends with links to the previous and next note, so you can read a road
 | Programming Fundamentals       | Live         | Complete           |
 | Data Structures and Algorithms | Live         | Theory done        |
 | System Design                  | Live         | Basics done        |
-| Frontend Engineering           | Live         | HTML to TypeScript |
+| Frontend Engineering           | Live         | HTML to React     |
 | Backend Engineering            | Live         | Fundamentals done  |
 | AI Engineering                 | Coming soon  | Planned            |
 | Databases                      | Coming soon  | Planned            |
