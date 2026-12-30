@@ -1,10 +1,8 @@
 ---
 title: "Design levels: HLD and LLD"
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
-
-This note covers the two levels of design, high-level design (HLD) and low-level design (LLD), what each one decides, how they differ, and the simplest architecture to start with: the monolith.
 
 ## High-level design (HLD)
 **High-level design (HLD)** is the big-picture plan of a system: which major parts it has, what each part does, and how the parts connect. It is a view from above, so you see the whole system and not the details inside each part.
@@ -46,13 +44,22 @@ HLD is the floor plan of a software system. It is usually drawn as **boxes and a
    +-------------------------------------------------+
 ```
 
+(The bottom box is simplified. In a real system, each service usually has a database of its own.)
+
 At this level you do not see a single line of code. But you can already answer important questions: *What happens if the Orders service is slow? Where can we add more machines? What gets cached?*
+
+The boxes do not come first, though. Every design starts with its **requirements**. Write down two short lists before you draw anything:
+
+- **What the system must do:** "customers can search products, place an order and pay".
+- **How well it must do it:** "about 10,000 orders a day, pages in under half a second, and no order may ever be lost".
+
+The second list decides most of the boxes. A shop with 100 orders a day does not need the picture above.
 
 ### The questions HLD answers
 
 1. **What are the main components?** (the boxes)
 2. **How do they communicate?** (the arrows: direct calls, a queue, and so on)
-3. **Which database type fits the data?** (see *Choosing a database*)
+3. **Which database type fits the data?** (see the note *Choosing a database*)
 4. **How will it grow?** (more servers, a load balancer, copies of the database)
 5. **What if something fails?** (backups, copies, fallbacks)
 6. **How is it secured?** (who can reach what)
@@ -79,6 +86,14 @@ A bad high-level design is very expensive to fix. If the wrong database was chos
 ### Check yourself
 
 Draw an HLD for a simple note-taking app with a mobile app, a backend and a database. Which one arrow is the most important to protect, and why?
+
+**Answer:**
+
+```text
+mobile app --> backend --> database
+```
+
+The arrow between the app and the backend needs the most protection, because it crosses the public internet and anyone can send requests to it. It needs HTTPS and a login check, and the backend must check that each user sees only their own notes. The arrow to the database should stay on a private network, so nobody outside can reach it at all.
 
 ## Low-level design (LLD)
 **Low-level design (LLD)** is the detailed plan of how one part of the system is built on the inside: its database tables, its API endpoints, its classes and functions, and exactly what should happen in each situation. It is the level at which engineers write code.
@@ -115,9 +130,14 @@ CREATE TABLE orders (
 
 ```text
 POST /orders
-  receives: user id, list of items
+  receives: list of items, a unique request id
   returns:  order id, status
 ```
+
+Two details matter here:
+
+- **The user id is not in the list.** The server takes it from the **login** (the session or token). If the client could send any user id, anyone could place an order in someone else's name. For the same reason, the server looks up the **prices** itself.
+- **The request id** is created by the app, once for each order. If the same id arrives twice, the server returns the first order again and does not create a second one.
 
 **Rules and error cases (the part people forget):**
 
@@ -156,6 +176,8 @@ Most bugs and most outages come from details: a missing check, a rule nobody tho
 ### Check yourself
 
 Name three things that could go wrong in "place an order", and say what the design should do for each.
+
+**Answer:** For example: (1) **The item is sold out by the time of payment.** Reserve the stock first, and say "sold out" before taking money. (2) **The payment fails.** Mark the order as `failed` and release the stock. (3) **The user clicks twice.** Use the request id to recognise the second request and return the first order.
 
 ## HLD versus LLD: what each one decides
 HLD and LLD are two **levels of zoom** on the same system. HLD is the view from above that shows the big parts. LLD is the close-up of one part that shows how it works inside. A system needs both, in that order.
@@ -225,6 +247,8 @@ A useful rule: if changing the choice would affect many parts of the system, it 
 
 Sort these into HLD or LLD: (a) choosing PostgreSQL over MongoDB, (b) deciding the length of the `email` column, (c) adding a load balancer, (d) deciding what the error message says when a card is declined.
 
+**Answer:** (a) HLD, because it shapes the whole system. (b) LLD. (c) HLD. (d) LLD.
+
 ## Monolith architecture
 A **monolith** is an application built and deployed as **one single unit**. The user interface logic, the business rules and the data access all live in one codebase and run as one program. It is the simplest architecture, and the natural starting point for most systems.
 
@@ -271,7 +295,7 @@ The better question is not "monolith or not?" but **"what is my real problem?"**
 
 ### When to think about splitting
 
-You might consider separating parts into **services** (see the *Services* note) when:
+You might consider separating parts into **services** (see *Services* in *Building blocks of a large system*) when:
 
 - one part needs to scale much more than the rest,
 - different teams need to release independently,
@@ -291,3 +315,5 @@ A **modular monolith** is still one application, but it is organised into clear 
 ### Check yourself
 
 Your team has three developers and 500 users. Would you start with a monolith or with ten services? Give two reasons.
+
+**Answer:** A monolith. Three people can build, deploy and debug one application much faster than ten, and 500 users are an easy load for it. Clear modules inside the monolith keep a later split possible.

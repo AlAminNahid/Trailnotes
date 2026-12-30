@@ -1,10 +1,8 @@
 ---
 title: Testing a system
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
-
-This note covers the four ways to test a system before real users do: load testing, stress testing, performance testing and security testing.
 
 ## Load testing
 **Load testing** means sending your system a **realistic, expected amount of traffic** on purpose, before real users do, to see whether it stays fast and correct. The goal is to learn how much load it can handle comfortably.
@@ -28,7 +26,7 @@ You want to find these problems **before** a big sale, a launch or a viral post 
 
 | Measure | Meaning |
 | --- | --- |
-| **Response time (latency)** | How long a request takes. Look at percentiles, not only the average (see *Performance testing*). |
+| **Response time (latency)** | How long a request takes. Look at percentiles, not only the average (see *Performance testing* below). |
 | **Throughput** | Requests handled per second. |
 | **Error rate** | Share of requests that fail or time out. |
 | **Resource use** | CPU, memory, disk and network on the servers and the database. |
@@ -49,11 +47,23 @@ You want to find these problems **before** a big sale, a launch or a viral post 
 
 ```js
 import http from "k6/http";
-import { check, sleep } from "k6";
+import { check } from "k6";
 
 export const options = {
-  vus: 100,                 // 100 virtual users at the same time
-  duration: "2m",           // for two minutes
+  scenarios: {
+    products: {
+      executor: "ramping-arrival-rate",     // control how many requests START per second
+      startRate: 10,
+      timeUnit: "1s",
+      preAllocatedVUs: 100,                 // virtual users that are ready to send them
+      maxVUs: 300,
+      stages: [
+        { target: 100, duration: "2m" },    // ramp up to 100 requests per second
+        { target: 100, duration: "10m" },   // hold for ten minutes
+        { target: 0, duration: "1m" },      // ramp down
+      ],
+    },
+  },
   thresholds: {
     http_req_duration: ["p(95)<500"],   // 95% of requests must finish in under 500 ms
     http_req_failed: ["rate<0.01"],     // fewer than 1% may fail
@@ -63,9 +73,10 @@ export const options = {
 export default function () {
   const res = http.get("https://staging.example.com/products");
   check(res, { "status is 200": (r) => r.status === 200 });
-  sleep(1);                 // a real user pauses between actions
 }
 ```
+
+This is the goal from step 1, written as code. The script sets the number of **requests per second**, and not only the number of virtual users. That matters: if you just start 100 virtual users, each one waits for its answer before it sends the next request. A slow server then receives *fewer* requests, and the test becomes easier exactly when it should be hard.
 
 If the thresholds are not met, the test fails, which makes it easy to run in an automated pipeline. Other tools include Apache JMeter, Locust, Gatling and Artillery.
 
@@ -92,11 +103,13 @@ If the thresholds are not met, the test fails, which makes it easy to run in an 
 - **Looking only at average time.** Slow requests hide inside the average.
 - **Ignoring the database,** where most load-related problems appear.
 - **Testing once and never again.**
-- **Confusing load testing with stress testing.** Load testing uses expected load. Stress testing goes beyond it (see the next note).
+- **Confusing load testing with stress testing.** Load testing uses expected load. Stress testing goes beyond it (see *Stress testing* below).
 
 ### Check yourself
 
 Your shop expects 2,000 visitors per minute during a sale. Write down a goal for a load test, including the load, the response time and the error rate you would accept.
+
+**Answer:** For example: "2,000 visitors per minute, each loading about 5 pages, is 10,000 requests per minute, or about 170 per second. We test with **200 requests per second for 15 minutes**. 95% of them finish in under 500 ms, and fewer than 1% fail." Your numbers may be different. What matters is that load, time and error rate are all there.
 
 ## Stress testing
 **Stress testing** pushes a system **beyond its normal limits**, on purpose, to find the point where it breaks, to see **how** it breaks, and to check that it recovers properly afterwards.
@@ -142,7 +155,19 @@ It prints:
 150 req/s -> backlog 500, wait 5.0 s
 ```
 
-Up to 100 requests per second, nothing waits. At 110, just 10% over capacity, a backlog builds and keeps growing for as long as the overload lasts. In real systems, a long queue also makes clients time out and retry, which adds even more load. This is why overload tends to be sudden and severe, not gradual.
+At 110, just 10% over capacity, a backlog builds and keeps growing for as long as the overload lasts. In real systems, a long queue also makes clients time out and retry, which adds even more load. This is why overload tends to be sudden and severe, not gradual.
+
+**The waiting starts earlier than this model shows.** It assumes that requests arrive perfectly evenly. Real requests come in bursts: three at once, and then none for a moment. So people wait even below 100%, and the wait rises steeply near the limit. For one server that needs 10 ms per request on average, with random arrivals:
+
+| How busy the server is | Average time in the queue |
+| --- | --- |
+| 50% | about 10 ms |
+| 80% | about 40 ms |
+| 90% | about 90 ms |
+| 95% | about 190 ms |
+| 99% | about 1 second |
+
+This is why experienced teams do not plan to run at 99%. They keep **spare room**, for example by adding servers when the machines are about 60% to 70% busy.
 
 ### Kinds of stress tests
 
@@ -186,7 +211,9 @@ Findings from stress tests turn into protections:
 
 ### Check yourself
 
-Why does a server running at 110% of its capacity often get much slower than one running at 99%, even though the difference is small?
+A server needs 10 ms per request. Why do people already wait clearly longer when it is 95% busy, and why is 110% so much worse?
+
+**Answer:** Requests come in bursts. At 95% there is almost no free time to catch up after a burst, so a queue forms again and again. But it does empty. At 110%, more work arrives than the server can **ever** finish, so the queue never empties, and the wait grows for as long as the overload lasts.
 
 ## Performance testing
 **Performance testing** is the umbrella term for checking **how fast, how scalable and how stable** a system is. Load testing and stress testing are two kinds of performance test. The aim is to measure speed with numbers, so decisions are based on facts and not on feelings.
@@ -278,6 +305,8 @@ A test tells you **that** something is slow. To find out **why**, you look insid
 
 Your dashboard says "average response time: 200 ms", but users complain that the site is slow. What number would you look at next, and why?
 
+**Answer:** The **p95 and p99**. An average hides the slow requests: most can be very fast while 5% take several seconds. The percentiles show what the unhappy users really experience.
+
 ## Security testing
 **Security testing** means checking your own system for weaknesses **before an attacker finds them**: looking for ways that data could be stolen, changed or made unavailable, and fixing them first.
 
@@ -306,15 +335,17 @@ Attackers do not need to be clever to succeed. Most break-ins use **well-known m
 
 ### What gets tested
 
-A well-known list, the **OWASP Top 10**, names the most common web application risks. Examples:
+A well-known list, the **OWASP Top 10**, names the most important web application risks. It is updated every few years, and the current edition is from 2025. Examples from it:
 
 - **Broken access control.** A user can see or change data that belongs to someone else (for example, by changing an id in the URL).
 - **Injection.** User input is treated as a command, such as in SQL injection.
-- **Weak authentication.** Easy passwords, no limit on login attempts, badly handled sessions.
-- **Sensitive data exposure.** Data sent or stored without encryption.
-- **Vulnerable and outdated components.** Old libraries with known holes.
-- **Misconfiguration.** Default passwords, open admin pages, publicly readable storage.
-- **Unsafe file uploads** (see *Safe file uploads*).
+- **Authentication failures.** Easy passwords, no limit on login attempts, badly handled sessions.
+- **Cryptographic failures.** Data sent or stored without good encryption.
+- **Software supply chain failures.** Old libraries with known holes, or a library or build tool that an attacker has changed.
+- **Security misconfiguration.** Default passwords, open admin pages, publicly readable storage.
+- **Mishandling of exceptional conditions.** Errors that are handled badly, for example an app that lets everybody in when its login check fails.
+
+Unsafe file uploads are not a point of their own on that list, but test them as well (see *Safe file uploads* in *Security basics*).
 
 ### Example: how an injection flaw looks
 
@@ -375,3 +406,5 @@ A security test that sends strange input like this to each form and URL is how s
 ### Check yourself
 
 A page shows an order at `/orders/1042`. You change the URL to `/orders/1043` and see someone else's order. What kind of weakness is this, and what should the server check?
+
+**Answer:** **Broken access control.** The server checks only that you are logged in, and not that the order is yours. For every request, it must check that the order belongs to the logged-in user, and otherwise answer "not found" or "forbidden". Hiding the link or using random ids is not enough.

@@ -1,10 +1,8 @@
 ---
 title: What is system design?
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
-
-This note explains what system design is, how a product looks to a customer, an architect and an engineer, and why these skills still matter now that AI can write code.
 
 ## What is system design?
 **System design** is the planning of how the parts of a software system fit together, so that the whole thing keeps working when many people use it, when something breaks, and when it has to grow.
@@ -28,6 +26,8 @@ You open an app, pick a seat, pay, and get a ticket. That is all you see. Behind
 - If one machine breaks, the app must keep working.
 
 Each of these is a **design decision**. Somebody had to think about them before (or while) the app was built.
+
+Take the seat as an example. If the app first *looks* whether the seat is free and then *books* it in a second step, two people can both see "free" at the same moment. So the check and the booking must be **one single step** in the database: "book seat A7, but only if it is still free". The first request wins, and the second one is told that the seat is gone. The app then holds the seat for a few minutes while the user pays, and frees it again if they do not.
 
 ### What system design decides
 
@@ -79,6 +79,8 @@ Every time you stream a video, send a WhatsApp message or pay with UPI, you use 
 ### Check yourself
 
 Name three things that could go wrong when 100,000 people try to buy tickets for the same concert at the same moment.
+
+**Answer:** For example: two people get the same seat; the site becomes so slow that nobody can buy; the payment succeeds but the ticket is never created; people click twice and pay twice; or one overloaded part, such as the database, takes everything else down with it.
 
 ## Customer, architect and engineer
 Every software product can be seen from three points of view: the **customer** who uses it, the **architect** who plans it, and the **engineer** who builds it. Understanding the difference helps you see what system design really is.
@@ -143,6 +145,8 @@ A good engineer understands the architecture, so they build the right thing. A g
 ### Check yourself
 
 A customer complains that the app is slow only on the first day of a big sale. Is this mainly an architect's problem, an engineer's problem, or both? Explain.
+
+**Answer:** Both. The architect must ask whether the design can handle the peak: can servers be added, and is the database the limit? The engineer must look inside the parts: is there a slow query or a missing index that only hurts under heavy load? The first step for both is to measure where the time goes.
 
 ## Why system design still matters in the AI era
 AI tools can now write a lot of code quickly. What they cannot do for you is **decide what to build, check that their answer fits your situation, or take the blame when the system fails**. Those jobs are system design, and they matter more, not less.
@@ -210,3 +214,5 @@ You do not need to learn everything at once, and you will make mistakes. Each pr
 ### Check yourself
 
 An AI tool tells you to add a message queue and five services to your app, which has 50 users. What question would you ask before agreeing?
+
+**Answer:** "Which problem that I have **today** does this solve?" With 50 users, one application and one database are normally enough. If the AI names a real problem, such as slow emails that block the page, then solve that one, and leave the rest for later.

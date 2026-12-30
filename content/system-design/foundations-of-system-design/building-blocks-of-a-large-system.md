@@ -1,10 +1,8 @@
 ---
 title: Building blocks of a large system
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
-
-This note walks through the standard parts that large systems are built from: CDN, API gateway, load balancer, cache, search engine, message queue and services.
 
 ## CDN
 A **CDN (Content Delivery Network)** is a network of servers spread around the world that keep **copies of your static files** close to your users, so the files load faster and your own server does less work.
@@ -59,12 +57,14 @@ Cache-Control: public, max-age=86400
 
 This means "any cache may keep this for 86,400 seconds (one day)". When that time ends, the edge asks your origin whether the file changed.
 
+"Any cache" includes the **visitor's own browser**. It keeps its own copy for the same time, and that matters in the next section.
+
 ### Updating files: the freshness problem
 
 If you change a file but edge servers still hold the old copy, users see the old version. There are two usual solutions:
 
-- **Purge (invalidate)** the file on the CDN, so it fetches a fresh copy.
-- **Put a version in the file name**, such as `app.3f9a1c.js`. A new version has a new name, so there is no old copy to worry about. This is why build tools add a short hash to file names, and it lets you cache them for a very long time.
+- **Purge (invalidate)** the file on the CDN, so it fetches a fresh copy. This clears the CDN only. A visitor whose **browser** has saved the old file keeps seeing it until its time ends.
+- **Put a version in the file name**, such as `app.3f9a1c.js`. A new version has a new name, so there is no old copy to worry about, neither on the CDN nor in the browser. This is why build tools add a short hash to file names, and it lets you cache them for a very long time.
 
 ### Benefits
 
@@ -84,6 +84,8 @@ If you change a file but edge servers still hold the old copy, users see the old
 ### Check yourself
 
 You change your website's logo, but visitors still see the old one. Give two possible fixes.
+
+**Answer:** Give the new logo a **new file name**, such as `logo.v2.png`. This is the best fix, because it works for the CDN and for every browser. Or **purge** the old file on the CDN. Visitors whose browser saved the old logo may then still see it until its cache time ends.
 
 ## API gateway
 An **API gateway** is a single front door for all the requests coming into your backend. It receives each request, checks it, and sends it on to the right service, so your inner services stay hidden.
@@ -181,6 +183,8 @@ A common layout puts a load balancer in front of the gateway, and another one in
 ### Check yourself
 
 A mobile app must call five different backend services. Name two benefits of adding an API gateway.
+
+**Answer:** For example: the app needs to know only **one address**, so services can move or change without an app update. And the login check and rate limits are done in **one place** and not five times.
 
 ## Load balancer
 A **load balancer** sits in front of several identical servers and **spreads the incoming requests among them**, so that no single server is overloaded and users keep getting answers even if one server fails.
@@ -287,6 +291,8 @@ NGINX, HAProxy, and the managed load balancers from AWS, Google Cloud and Azure.
 
 Your three servers are identical, but some requests take 10 seconds and others take 10 milliseconds. Which strategy fits better, round robin or least connections? Why?
 
+**Answer:** **Least connections.** Round robin only counts turns, so one server could receive several of the 10-second requests and get stuck while another is free. Least connections sees which server is busy and avoids it.
+
 ## Cache
 A **cache** is a small, very fast storage that keeps a **copy of data you use often**, so you do not have to fetch it from the slower, original place every time.
 
@@ -331,11 +337,14 @@ function slowDatabaseLookup(productId) {
 }
 
 const cache = new Map();
+const ttl = 60;                                // keep each copy for 60 seconds
+let now = 0;                                   // a pretend clock, in seconds
 
 function getProduct(productId) {
-  if (cache.has(productId)) return cache.get(productId);   // HIT
-  const product = slowDatabaseLookup(productId);           // MISS
-  cache.set(productId, product);
+  const saved = cache.get(productId);
+  if (saved && saved.expires > now) return saved.product;      // HIT
+  const product = slowDatabaseLookup(productId);               // MISS, or too old
+  cache.set(productId, { product, expires: now + ttl });
   return product;
 }
 
@@ -344,9 +353,13 @@ for (const id of requests) getProduct(id);
 
 console.log("requests:", requests.length);     // 10
 console.log("database calls:", dbCalls);       // 3
+
+now = 61;                                      // a minute later, the copies are too old
+getProduct(1);
+console.log("after a minute:", dbCalls);       // 4
 ```
 
-Ten requests caused only three database calls, one for each different product. The more repetitive the traffic, the more work the cache saves.
+Ten requests caused only three database calls, one for each different product. The more repetitive the traffic, the more work the cache saves. After a minute the saved copy is too old, so the next request reads the database again and gets fresh data.
 
 ### The hard part: stale data
 
@@ -391,6 +404,8 @@ Caches appear at many levels: the browser, the CDN, your application's memory, a
 ### Check yourself
 
 Your site shows a "number of likes" and a "bank balance". Which one is safer to cache for a minute, and why?
+
+**Answer:** The number of likes. If it is a minute old, nobody is harmed. A bank balance that is a minute old can lead to a wrong decision, such as spending money that is already gone.
 
 ## Search engine
 In system design, a **search engine** is a special service (such as **Elasticsearch**, OpenSearch or Typesense) built to answer text-search questions very quickly: *find all products that match "red shoes", even with a spelling mistake, and show the best matches first.*
@@ -492,6 +507,8 @@ If your site has a few hundred items and a simple filter, you may not need one y
 
 Why can `WHERE name LIKE '%shoes%'` be slow on a table with ten million rows, while an inverted index answers instantly?
 
+**Answer:** The `%` at the start means that the word can be anywhere, so a normal index cannot help, and the database reads all ten million names. An inverted index has already listed which products contain "shoes", so the engine goes straight to that list.
+
 ## Message queue
 A **message queue** is a waiting line for tasks. One part of the system drops a message into the queue and moves on, and another part picks messages up later and does the work. This lets the system answer the user quickly while slower work happens in the background.
 
@@ -503,14 +520,14 @@ The rail is the queue, the waiter is the **producer**, and the cooks are the **c
 
 ### The problem
 
-When a user places an order, a lot must happen: reduce the stock, charge the card, send an email, send a push notification, tell the warehouse. If the app does all that **before** replying, the user waits, and if the email service is down, the order might fail for a reason unrelated to buying.
+When a user places an order, a lot must happen: reserve the stock, charge the card, send an email, send a push notification, tell the warehouse. If the app does all that **before** replying, the user waits, and if the email service is down, the order might fail for a reason unrelated to buying.
 
-With a queue, the app does the essential part, puts the rest on the queue, and answers immediately:
+With a queue, the app does the essential part, puts the rest on the queue, and answers quickly. Which part is essential? **Everything that decides whether the answer may be "yes".** The stock must be reserved before you say "order accepted". Otherwise two people can buy the last item. The email can wait.
 
 ```text
- user --> app: "order accepted!"   (instant reply)
+ user --> app: reserves the stock, then "order accepted!"   (quick reply)
             |
-            +--> queue: [send email] [update stock] [notify warehouse] ...
+            +--> queue: [send email] [send notification] [notify warehouse] ...
                           |
                           +--> workers pick these up and do them in the background
 ```
@@ -518,18 +535,24 @@ With a queue, the app does the essential part, puts the rest on the queue, and a
 ### The parts
 
 - **Producer.** The part that creates a message ("send a confirmation email to this address").
-- **Queue (the broker).** Stores messages safely until someone takes them. Examples: RabbitMQ, Amazon SQS, Apache Kafka.
+- **Queue (the broker).** Stores messages safely until someone takes them. Examples: RabbitMQ and Amazon SQS. Apache Kafka is often used for the same job, but it works like a **logbook**: messages stay in it after they are read, and each reader remembers its own place, so several readers can use the same messages.
 - **Consumer (worker).** Takes a message and does the job.
 
 ### A small example
 
 ```js
 const queue = [];
+let stock = 2;                                        // only two items are left
 
 function placeOrder(orderId) {
-  console.log(`order ${orderId} accepted`);          // the user gets this immediately
+  if (stock === 0) {
+    console.log(`order ${orderId} refused: sold out`);
+    return;
+  }
+  stock--;                                            // essential: done before the reply
+  console.log(`order ${orderId} accepted`);           // the user gets this immediately
   queue.push({ task: "send-email", orderId });        // the slow work is deferred
-  queue.push({ task: "update-stock", orderId });
+  queue.push({ task: "notify-warehouse", orderId });
 }
 
 async function worker() {
@@ -542,7 +565,8 @@ async function worker() {
 
 placeOrder(101);
 placeOrder(102);
-console.log("replied to both users");
+placeOrder(103);
+console.log("replied to all three users");
 worker();
 ```
 
@@ -551,14 +575,15 @@ It prints:
 ```text
 order 101 accepted
 order 102 accepted
-replied to both users
+order 103 refused: sold out
+replied to all three users
   worker did send-email for order 101
-  worker did update-stock for order 101
+  worker did notify-warehouse for order 101
   worker did send-email for order 102
-  worker did update-stock for order 102
+  worker did notify-warehouse for order 102
 ```
 
-Both users got their reply **before** any background job ran, and the jobs were done in the order they arrived (first in, first out).
+All three users got their reply **before** any background job ran, and the jobs were done in the order they arrived (first in, first out). The third user got an honest "no", because the stock was checked and reduced before the reply.
 
 ### What a queue gives you
 
@@ -581,7 +606,7 @@ If the user needs the result right now, such as "is this password correct?", the
 
 ### Common mistakes
 
-- **Putting something on the queue that the user must see immediately.**
+- **Putting something on the queue that decides the answer,** such as the stock check, or something that the user must see immediately.
 - **Workers that are not idempotent,** causing double emails or double charges.
 - **Ignoring the queue length.** A queue that keeps growing means workers cannot keep up. Monitor it.
 - **Losing messages** by using a queue that does not store them durably.
@@ -589,6 +614,8 @@ If the user needs the result right now, such as "is this password correct?", the
 ### Check yourself
 
 A worker sends the confirmation email, then crashes before telling the queue that it finished. What will the queue do, and how should the worker be written to cope?
+
+**Answer:** The queue never heard that the job was finished, so it delivers the message **again**, and the customer could get two emails. The worker must be **idempotent**: it records "email for order 101 sent" and checks this before sending. A crash exactly between sending and recording can still cause a second email. For an email that is acceptable. For a payment, you also send a unique id, so the payment provider can refuse a second charge.
 
 ## Services
 A **service** is a part of the system that does **one clear business job** and can run, be changed, and scale on its own. In an online shop, you might have a user service, a product service, an order service and a payment service. Splitting an application like this is the idea behind **microservices**.
@@ -616,8 +643,8 @@ Each service has its own code, its own deployment and usually **its own database
 ### An example: placing an order
 
 1. The app calls the **Order service**: "create an order".
-2. The Order service asks the **Product service**: "is this item in stock?"
-3. It asks the **Payment service**: "charge this card".
+2. The Order service asks the **Product service**: "**reserve** one of this item for me". Only asking "is it in stock?" is not enough, because someone else could buy the last one a moment later.
+3. It asks the **Payment service**: "charge this card". If the payment fails, it tells the Product service to release the item again.
 4. It puts a message on the queue so a **Notification service** sends the email.
 
 Each step is a small service doing its own job.
@@ -652,7 +679,7 @@ If two services must change together every time, or call each other constantly, 
 
 ### When to use services
 
-Start with a well-organised monolith (see the *Monolith architecture* note). Move to services when you have a real reason: a big team that blocks itself, parts with very different scaling needs, or parts that must fail separately. Moving too early means paying all the costs and getting none of the benefits.
+Start with a well-organised monolith (see *Monolith architecture* in *Design levels: HLD and LLD*). Move to services when you have a real reason: a big team that blocks itself, parts with very different scaling needs, or parts that must fail separately. Moving too early means paying all the costs and getting none of the benefits.
 
 ### Common mistakes
 
@@ -664,3 +691,5 @@ Start with a well-organised monolith (see the *Monolith architecture* note). Mov
 ### Check yourself
 
 Your app has an Orders part and a Payments part. Give one reason to split them into two services, and one risk that you take on by doing so.
+
+**Answer:** A reason: each part can fail or grow **alone**. If payments are down, people can still see their orders. A risk: the two now talk over a **network**, and you can no longer save an order and a payment in one database transaction. So you must plan for the case where one succeeds and the other fails.

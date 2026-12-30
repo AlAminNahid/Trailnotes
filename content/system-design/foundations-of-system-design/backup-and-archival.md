@@ -1,10 +1,8 @@
 ---
 title: Backup and archival
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
-
-This note covers how to protect and manage data over time: backup strategy, archival, and the difference between the two.
 
 ## Backup strategy
 A **backup** is a separate copy of your data, kept so that you can **restore it after something goes wrong**. A **backup strategy** is the plan that says what to copy, how often, where to keep it, for how long, and how you will prove that it works.
@@ -114,6 +112,8 @@ Backups fail silently: the job stops running, the disk is full, a file is empty,
 
 Your shop takes a backup every night at 2 a.m. At 4 p.m. a developer deletes the orders table by mistake. How much data could you lose, and what would let you lose less?
 
+**Answer:** Up to **14 hours**: everything since the backup at 2 a.m. **Point-in-time recovery** would lose far less, because it keeps a continuous log of changes and lets you restore the state just before the deletion. A replica would not help, because it copies the deletion too.
+
 ## Archival
 **Archival** means moving **old data that is rarely used** out of your main database into cheaper, slower storage, while keeping it so that it can still be found when needed. The main database stays small and fast, and the old data is not lost.
 
@@ -144,13 +144,14 @@ Good candidates:
 
 - Old orders, invoices and transactions that are finished and unlikely to change.
 - Old logs and event data.
-- Closed tickets, old messages, expired sessions.
+- Closed tickets and old messages.
 - Records you must **keep for legal or audit reasons**, such as years of financial records, but rarely read.
 
 Do not archive:
 
 - Data that is still being updated.
 - Data users need quickly and often.
+- Data nobody will ever need again, such as expired login sessions. **Delete** it.
 
 ### How it is done
 
@@ -215,12 +216,14 @@ The older and rarer the data, the cheaper and slower the place you can keep it.
 - **Deleting instead of archiving** data you may later be required to produce.
 - **Archiving without testing retrieval.** An archive nobody can read is just a graveyard.
 - **Moving data that is still in use,** which breaks features.
-- **No backup of the archive.** Archived data also needs protection (see *Backup versus archival*).
+- **No backup of the archive.** Archived data also needs protection (see *Backup versus archival* below).
 - **Keeping personal data forever** without a reason.
 
 ### Check yourself
 
 A payments app has 5 billion transaction rows, and 99% of the reads touch only the last 90 days. What would you archive, where would you put it, and how would a user still get an old statement?
+
+**Answer:** Archive the transactions that are older than 90 days and finished (or leave a little more room, such as a year). Put them in cheap object storage or a separate, cheaper database, sorted by date and account. The app gets a "request an old statement" button: a background job fetches the data and tells the user when the statement is ready.
 
 ## Backup versus archival
 **Backup** and **archival** are often mixed up, because both involve storing a copy of data somewhere else. They do different jobs. A backup protects your **current data** against loss. Archival moves **old data** out of the way so the live system stays fast, while keeping the data available.
@@ -277,3 +280,5 @@ Ask what problem you are solving:
 ### Check yourself
 
 Your team moves all orders older than three years to cheap storage, and then deletes the old backups of them because "they are archived now". What risk have they created?
+
+**Answer:** The archive is now the **only copy** of those orders. If it is damaged or deleted, they are gone for ever. An archive is not a backup, so it needs a backup of its own before the old ones are deleted.

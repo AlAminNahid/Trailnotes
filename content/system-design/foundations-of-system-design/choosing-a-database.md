@@ -1,10 +1,8 @@
 ---
 title: Choosing a database
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
-
-This note explains the main kinds of database, the CAP theorem (consistency, availability and partition tolerance), and a practical way to choose a database for your project.
 
 ## SQL versus NoSQL
 **SQL (relational) databases** store data in tables with a fixed structure and connect those tables with relationships. **NoSQL databases** is a broad name for databases that use *other* ways to store data, such as documents, key and value pairs, wide columns, or graphs. Neither is better. They are good at different jobs.
@@ -85,7 +83,7 @@ Strengths:
 
 Costs:
 
-- **Weaker or different guarantees.** Some give up strict consistency or multi-record transactions for speed and scale (this is the *CAP theorem* topic).
+- **Weaker or different guarantees.** Some give up strict consistency or multi-record transactions for speed and scale (see *CAP theorem* below).
 - **Fewer ready-made joins.** Related data is often copied into the document, which means duplicates and more work to keep them equal.
 - **Queries are less free.** You often design your data around the questions you will ask.
 
@@ -103,7 +101,7 @@ Costs:
 ### Myths to avoid
 
 - **"NoSQL is faster."** Not in general. It depends on the job and the design. A well-indexed SQL database is very fast for many workloads.
-- **"SQL cannot scale."** Many huge companies run on relational databases. It is just done differently.
+- **"SQL cannot scale."** Many huge companies run on relational databases. It is just done differently. There are also **distributed SQL** databases, such as CockroachDB and Google Spanner, which spread tables over many machines and still offer SQL and transactions.
 - **"NoSQL means no structure."** Your data still has structure. The structure just lives in your code instead of the database.
 - **"You must choose one."** Big systems often use several databases, each for what it is best at.
 
@@ -121,6 +119,8 @@ If you are unsure, start with a relational database such as PostgreSQL. It handl
 ### Check yourself
 
 A bank stores accounts and transfers. A blog stores posts with different optional fields. Which database type would you lean to for each, and why?
+
+**Answer:** The bank: **relational**. A transfer changes two accounts, and both changes must succeed or fail together. The blog: a **document** database fits posts with different optional fields. PostgreSQL with a JSON column would also work well, so the blog is not a hard case.
 
 ## CAP theorem
 The **CAP theorem** says that a distributed database, one that keeps its data on several machines connected by a network, can give you only two of three promises at once: **Consistency**, **Availability** and **Partition tolerance**. More exactly, when the network between its machines breaks, it must choose between being *consistent* and being *available*.
@@ -219,6 +219,8 @@ AP B after healing -> v2
 | **CP** (consistent, partition tolerant) | May refuse some requests to stay correct | Bank balances, stock counts, bookings, anything where wrong data is costly |
 | **AP** (available, partition tolerant) | Keeps answering, may return older data for a while, then **eventually** agrees | Likes, feeds, product views, shopping carts, where slightly old data is fine |
 
+CP does not mean that everything stops. Real CP systems usually have **three or five copies** and follow a simple rule: a write counts only when **more than half** of the copies have confirmed it. If the network splits three machines into a group of two and a group of one, the group of two is the majority and carries on. The lonely machine refuses, because it cannot know what the others are doing. Two groups can never both have a majority, so they can never disagree. (The simulation above has only two copies, so neither side has a majority and writing stops.)
+
 AP systems are often called **eventually consistent**: if nobody writes for a while, all copies end up the same.
 
 Databases are often described as CP or AP, but real products are usually **configurable**. Many let you choose, for each request, how many copies must confirm a read or write, so one database can behave more like CP or more like AP. Treat any "database X is AP" label as a simplification.
@@ -239,6 +241,8 @@ Even when the network is healthy, there is a similar trade-off between **speed a
 ### Check yourself
 
 Which would you prefer during a network split: a social media site that may show a post count a few seconds old, or a ticket-booking site that may sell the same seat twice? Which letters does each choose?
+
+**Answer:** The social media site chooses **availability** (AP): it is better to show a slightly old number than an error. The booking site chooses **consistency** (CP): it is better to say "please try again" than to sell one seat twice.
 
 ## How to pick a database
 Pick a database by looking at **your data and what you will do with it**, not at what is popular. A small set of questions will get you to a sensible choice in most projects.
@@ -262,7 +266,7 @@ You would not pick a vehicle by asking "which is best?". You ask: *How many peop
 - Money, stock, bookings: values must be exact, and several changes must succeed or fail together. This points to a database with strong **transactions** and **consistency** (relational databases are the classic choice).
 - Likes, views, feeds: a slightly old number is fine. This allows **eventual consistency** and more relaxed, easier-to-scale choices.
 
-(This is the *CAP theorem* thinking from the previous note.)
+(This is the *CAP theorem* thinking from above.)
 
 #### 3. What questions will you ask?
 
@@ -278,7 +282,7 @@ You would not pick a vehicle by asking "which is best?". You ask: *How many peop
 
 #### 5. How do you grow it?
 
-Ask how the database scales when it gets busy: bigger machine, copies for reading, or splitting data across machines. (See *Scaling a database*.)
+Ask how the database scales when it gets busy: bigger machine, copies for reading, or splitting data across machines. (See *Scaling a database* in the note *Scaling*.)
 
 #### 6. What can your team run?
 
@@ -294,6 +298,7 @@ A database your team understands, can back up, and can fix at 3 a.m. is worth mo
 | Text search with ranking and typos | Search engine (Elasticsearch, OpenSearch, Typesense) |
 | Huge streams of writes over time | Wide-column or time-series (Cassandra, a time-series database) |
 | Friend networks, recommendations | Graph (Neo4j) |
+| Finding things with a similar *meaning*, as in AI search | Vector search (PostgreSQL with pgvector, or a vector database) |
 
 ### Example: an online shop
 
@@ -324,3 +329,5 @@ If you do not have a strong reason otherwise, **start with a relational database
 ### Check yourself
 
 You are building a food delivery app. Pick a database type for (a) orders and payments, (b) the live location of riders updated every few seconds, and (c) the restaurant search box. Explain each choice in one line.
+
+**Answer:** (a) **Relational:** orders and payments must be exact and need transactions. (b) **Key and value, in memory (such as Redis):** the location changes every few seconds, only the latest one matters, and losing one update is harmless. (c) **A search engine:** it handles typing mistakes and shows the best matches first.

@@ -1,10 +1,8 @@
 ---
 title: Scaling
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
-
-This note covers how a system grows: vertical and horizontal scaling, how to choose between them, how to avoid a single point of failure, and how to scale a database with indexing, replication and sharding.
 
 ## Vertical scaling
 **Vertical scaling** (also called **scaling up**) means making a single machine more powerful: more CPU cores, more memory (RAM), faster or bigger storage. The system stays on one machine. The machine just gets stronger.
@@ -76,7 +74,7 @@ A machine is made of parts, and it is wise to upgrade the part that is actually 
 | Reading and writing files or the database is slow | Disk | A faster disk (SSD), more storage |
 | Requests are slow though CPU and RAM are free | Network, or waiting on another system | Look elsewhere before buying more power |
 
-Measure first. Buying a bigger CPU for a disk problem is wasted money. (See *Load testing* for how to find the real limit.)
+Measure first. Buying a bigger CPU for a disk problem is wasted money. (See *Load testing* in *Testing a system* for how to find the real limit.)
 
 ### When vertical scaling is a good choice
 
@@ -95,6 +93,8 @@ Measure first. Buying a bigger CPU for a disk problem is wasted money. (See *Loa
 ### Check yourself
 
 A server's CPU sits at 15% but its memory is full and it is swapping to disk. Which resource would you scale up first?
+
+**Answer:** The **memory**. The CPU is nearly idle, so more cores would change nothing. The server is slow because it uses the disk in place of the missing memory. Also check whether the program has a memory leak, because then more RAM would only delay the problem.
 
 ## Horizontal scaling
 **Horizontal scaling** (also called **scaling out**) means handling more load by **adding more machines** and sharing the work between them, instead of making one machine bigger.
@@ -169,8 +169,8 @@ This is why horizontally scaled applications are designed to be **stateless**: a
 
 ### Other things to design for
 
-- **A load balancer is needed** to share requests (see *Load balancer*).
-- **Data is harder.** Application servers are easy to copy, but the database holds shared state, so it needs special techniques: replication and sharding (see *Scaling a database*).
+- **A load balancer is needed** to share requests (see *Load balancer* in *Building blocks of a large system*).
+- **Data is harder.** Application servers are easy to copy, but the database holds shared state, so it needs special techniques: replication and sharding (see *Scaling a database* below).
 - **More machines, more to manage.** You need automated deployment, monitoring and logging across all of them.
 - **Partial failure.** Some machines will fail while others work, and your code must cope.
 - **Consistency across copies.** Keep configuration and software versions the same on every machine.
@@ -192,6 +192,8 @@ This is why horizontally scaled applications are designed to be **stateless**: a
 ### Check yourself
 
 Your website runs on three servers behind a load balancer. Users complain that their shopping cart empties randomly. What is the most likely cause, and how do you fix it?
+
+**Answer:** The cart is stored in the memory of **one server**, and the load balancer sends the next request to another one. Keep the carts in a shared place, such as Redis or the database, so that every server sees the same cart.
 
 ## Vertical versus horizontal scaling
 **Vertical scaling** makes one machine stronger. **Horizontal scaling** adds more machines. Neither is always better. The right choice depends on what you are scaling and how much risk, cost and complexity you can accept.
@@ -227,7 +229,7 @@ In the second design, the failure of any one machine costs you a quarter of capa
 A real system uses both, depending on the component:
 
 - **Application servers** are usually easy to scale **horizontally**, because each request is independent.
-- **A relational database** is usually scaled **vertically first** (a bigger machine), because it must keep data consistent. Later it adds **read copies** and then **sharding** (see *Scaling a database*), which is a form of horizontal scaling.
+- **A relational database** is usually scaled **vertically first** (a bigger machine), because it must keep data consistent. Later it adds **read copies** and then **sharding** (see *Scaling a database* below), which is a form of horizontal scaling.
 - **Caches** and **queues** are commonly scaled out into clusters.
 
 ### A practical path
@@ -259,6 +261,8 @@ Sometimes the best way to scale is to **reduce the work**: cache results, compre
 ### Check yourself
 
 A small startup's single database server is at 90% CPU. Would you first scale it up or shard it? Explain why.
+
+**Answer:** Neither at first: look for slow queries and missing indexes, which are often the cause. If the database is still too busy, **scale it up**. That is quick and needs no change in the code. Sharding is complex and hard to undo, so it comes last.
 
 ## Single point of failure
 A **single point of failure (SPOF)** is any one part of a system that, if it stops working, **stops the whole system**. Good design finds these parts and removes them, usually by keeping a spare.
@@ -300,7 +304,7 @@ The standard answer is **redundancy**: keep more than one of the critical part, 
 - **Two or more load balancers,** so one can take over from the other.
 - **A database replica** that can take over from the primary (this is called **failover**).
 - **Several data centres or regions,** for protection against a whole site going down.
-- **Backups,** which protect against losing data (see *Backup strategy*).
+- **Backups,** which protect against losing data (see *Backup strategy* in *Backup and archival*).
 - **Documentation and shared knowledge,** so no single person is essential.
 
 Redundancy alone is not enough. You also need:
@@ -354,6 +358,8 @@ Protect first what is **most critical and most likely to fail**.
 ### Check yourself
 
 A website has three web servers, one load balancer and one database. Which parts are single points of failure, and how would you fix each?
+
+**Answer:** The **load balancer** and the **database**. Add a second load balancer that can take over, and a database replica with automatic failover. The web servers are already safe, because there are three. Also check whether everything sits in the same data centre. If it does, that is a single point of failure too.
 
 ## Scaling a database
 The database is usually the **hardest part to scale**, because every server shares it and it must keep the data correct. There are three main tools, and the usual order is: **index first, then replicate, then shard**. Each is more powerful than the last, and more complex.
@@ -414,9 +420,10 @@ Benefits:
 
 Costs and risks:
 
-- **Replication lag.** A replica may be a moment behind the primary. A user who just posted a comment might not see it if the next read goes to a lagging replica. This is the consistency trade-off from the *CAP theorem*. Reading important, just-written data from the primary avoids it.
+- **Replication lag.** A replica may be a moment behind the primary. A user who just posted a comment might not see it if the next read goes to a lagging replica. This is the consistency trade-off behind the *CAP theorem* (see *Choosing a database*). Reading important, just-written data from the primary avoids it.
 - **Writes are not scaled.** All writes still go to one primary, so replication helps with reads, not with write volume.
 - **Failover is delicate.** Promoting a replica must be done carefully so that two machines never both think they are the primary.
+- **The latest writes can be lost.** Usually the primary answers "saved" first and copies the change a moment later (**asynchronous** replication). If it dies in that moment, the replica that takes over never received the last changes. With **synchronous** replication, the primary waits until a replica has the change too. That is safer, but every write is slower.
 - **A replica is not a backup.** If someone deletes data by mistake, the deletion is copied to the replicas too. You still need real backups.
 
 ### 3. Sharding
@@ -424,10 +431,12 @@ Costs and risks:
 When one primary can no longer handle the **volume of data or writes**, you split the data into pieces called **shards**, and put each shard on its own database server. Each shard holds only part of the data.
 
 ```text
-              +--> shard 1: users with id ending 0, 3, 6 ...
- app --router-+--> shard 2: users with id ending 1, 4, 7 ...
-              +--> shard 3: users with id ending 2, 5, 8 ...
+              +--> shard 1: users 3, 6, 9, 12 ...    (id % 3 is 0)
+ app --router-+--> shard 2: users 1, 4, 7, 10 ...    (id % 3 is 1)
+              +--> shard 3: users 2, 5, 8, 11 ...    (id % 3 is 2)
 ```
+
+Here `id % 3` is the remainder after dividing the id by 3. It is always 0, 1 or 2, so every user belongs to exactly one shard.
 
 The rule that decides which shard a row goes to is based on the **shard key**. Two common ways:
 
@@ -463,7 +472,7 @@ Costs and risks:
 - **Much more complexity.** The application, or a router, must know where each row lives.
 - **Queries across shards are hard.** A query or join that needs data from several shards is slow and awkward.
 - **Transactions across shards are difficult.**
-- **Rebalancing is painful.** Adding a shard changes where data lives (with plain `% n`, almost every row moves). Techniques such as *consistent hashing* reduce the movement.
+- **Rebalancing is painful.** Adding a shard changes where data lives (with plain `% n`, most rows move: going from 3 to 4 shards moves about 75% of them). Techniques such as *consistent hashing* reduce the movement.
 - **A bad shard key is hard to undo.**
 
 Because of all this, sharding is a **last resort**. Only shard when indexing, caching, bigger hardware and replicas are not enough.
@@ -489,3 +498,5 @@ Because of all this, sharding is a **last resort**. Only shard when indexing, ca
 ### Check yourself
 
 A query on a table of 5 million orders takes 3 seconds, and it filters by `customer_id`. What is the first thing you try, and why not sharding?
+
+**Answer:** Add an **index** on `customer_id`. The database probably reads all 5 million rows to find a few. The index takes one command and may bring the time down to milliseconds. Five million rows is not much for one database, so sharding would add great complexity for a problem that you do not have.

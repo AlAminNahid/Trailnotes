@@ -1,10 +1,8 @@
 ---
 title: Security basics
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
-
-This note covers two security basics every system needs: why every public server is attacked, and how to accept file uploads safely.
 
 ## Why every public server gets attacked
 The moment you put a server on the public internet, **automated programs start probing it**, often within minutes. They are not aiming at you. They are trying every address on the internet, looking for any machine that is easy to break into.
@@ -42,8 +40,11 @@ That person is not a person but a program, and it can try millions of doors per 
 On a Linux server that allows SSH logins, look at the log of failed logins:
 
 ```text
-sudo grep "Failed password" /var/log/auth.log | tail
+sudo journalctl -u ssh | grep "Failed password" | tail      # newer systems, such as Debian 12
+sudo grep "Failed password" /var/log/auth.log | tail        # systems that still write a log file
 ```
+
+On some systems the service is called `sshd` and not `ssh`.
 
 On a fresh public server, it is common to see failed attempts from many different addresses, trying names like `root`, `admin`, `ubuntu` and `test`. They start surprisingly soon after the server is created.
 
@@ -58,10 +59,11 @@ Because the attacks are mass-produced, **a few basic habits block most of them**
 5. **Use strong, unique passwords and multi-factor authentication** on every admin account and cloud console.
 6. **Give least privilege.** Each person and program gets only the access it needs.
 7. **Use HTTPS (TLS)** so data in transit is encrypted.
-8. **Keep secrets out of code.** Use environment variables or a secrets manager, and never commit them.
-9. **Limit login attempts** (rate limiting, or tools that temporarily block addresses with many failures).
-10. **Log and monitor.** Know when something unusual happens, and alert on it.
-11. **Keep backups** (see *Backup strategy*), so the worst case is an inconvenience.
+8. **Never store your users' passwords as they are.** Store only a slow, salted **hash**, made with Argon2id or bcrypt. If the database is stolen, the real passwords are still hard to find.
+9. **Keep secrets out of code.** Use environment variables or a secrets manager, and never commit them.
+10. **Limit login attempts** (rate limiting, or tools that temporarily block addresses with many failures).
+11. **Log and monitor.** Know when something unusual happens, and alert on it.
+12. **Keep backups** (see *Backup strategy* in *Backup and archival*), so the worst case is an inconvenience.
 
 ### Defence in depth
 
@@ -79,6 +81,8 @@ No single protection is perfect, so stack several. If the firewall misses someth
 ### Check yourself
 
 You launch a small side-project server with SSH password login enabled and a database port open to the internet. Name two changes you would make first.
+
+**Answer:** **Close the database port** to the internet, so only your own application can reach it. And **turn off password login for SSH** and use keys. After that, install the updates and check that no default password is left.
 
 ## Safe file uploads
 Letting users upload files, such as profile photos, documents or videos, is one of the riskiest features a system can have. A **safe upload** design assumes every file is hostile until proven otherwise, and **never runs or trusts it**.
@@ -176,3 +180,5 @@ A common pattern is to let the browser upload **directly to object storage** usi
 ### Check yourself
 
 A user uploads `report.pdf`, but the first bytes of the file are `4D 5A`, which is the start of a Windows program. What should your server do, and which checklist item caught it?
+
+**Answer:** **Reject the file** and log the attempt. The name says PDF, but the contents are a program. The check of the **signature** (item 3 on the checklist) caught it. Do not try to repair or rename the file.
