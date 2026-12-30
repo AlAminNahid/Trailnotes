@@ -4,7 +4,7 @@ export const frontend: Roadmap = {
   slug: "frontend",
   title: "Frontend Engineering",
   description:
-    "Everything that runs in the browser. It starts with HTML for structure and CSS for style.",
+    "Everything that runs in the browser. It starts with HTML for structure and CSS for style, then Tailwind for faster styling.",
   icon: "window",
   status: "live",
   sections: [
@@ -101,6 +101,55 @@ export const frontend: Roadmap = {
             {
               id: "project-landing-page",
               title: "Project: landing page with dark mode",
+            },
+          ],
+        },
+        {
+          id: "tailwind-css",
+          title: "Tailwind CSS",
+          items: [
+            { id: "what-is-tailwind-css", title: "What is Tailwind CSS?" },
+            { id: "setting-up-tailwind", title: "Setting up Tailwind" },
+            {
+              id: "reading-and-finding-classes",
+              title: "How to read and find classes",
+            },
+            { id: "spacing-and-sizing", title: "Spacing and sizing" },
+            { id: "colours-and-backgrounds", title: "Colours and backgrounds" },
+            { id: "text-and-fonts", title: "Text and fonts" },
+            {
+              id: "borders-corners-and-shadows",
+              title: "Borders, corners and shadows",
+            },
+            { id: "project-profile-card", title: "Project: profile card" },
+            { id: "flexbox-with-tailwind", title: "Flexbox with Tailwind" },
+            { id: "grid-with-tailwind", title: "Grid with Tailwind" },
+            { id: "positioning-and-layers", title: "Positioning and layers" },
+            { id: "responsive-design", title: "Responsive design" },
+            {
+              id: "project-landing-page",
+              title: "Project: responsive landing page",
+            },
+            {
+              id: "hover-focus-and-other-states",
+              title: "Hover, focus and other states",
+            },
+            { id: "dark-mode", title: "Dark mode" },
+            {
+              id: "transitions-and-animations",
+              title: "Transitions and animations",
+            },
+            {
+              id: "your-own-design-with-theme",
+              title: "Your own design with @theme",
+            },
+            {
+              id: "keeping-tailwind-code-clean",
+              title: "Keeping Tailwind code clean",
+            },
+            {
+              id: "project-dashboard",
+              title: "Project: dashboard with dark mode",
             },
           ],
         },
