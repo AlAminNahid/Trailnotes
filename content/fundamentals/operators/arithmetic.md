@@ -1,6 +1,6 @@
 ---
 title: Arithmetic operators
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -16,7 +16,7 @@ An **operator** is a symbol that performs an action on values. The values it wor
 | `/` | Divide | `3` |
 | `%` | Remainder | `2` |
 
-There is also **unary** minus, with one operand, as in `-x`. C++ has no power operator: `^` does something completely different (a bitwise operation).
+There is also **unary** minus, with one operand, as in `-x`. C++ has no power operator: `^` does something completely different (a bitwise operation, covered in the next group).
 
 ## The type decides the meaning of division
 
@@ -102,3 +102,9 @@ A useful order: multiply before dividing when working with integers. `50 * 3 / 4
 1. What is `25 / 4 * 4`?
 2. Convert `500` minutes to hours and minutes.
 3. Compute the average of `7` and `8` so that you get `7.5`.
+
+## Answers
+
+1. `24`. First `25 / 4` gives 6, then `6 * 4` gives 24.
+2. `500 / 60` is 8 hours, and `500 % 60` is 20 minutes.
+3. `(7 + 8) / 2.0`.

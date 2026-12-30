@@ -1,6 +1,6 @@
 ---
 title: Ternary operator
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -83,3 +83,9 @@ A good test: can you read the line aloud once and understand it? "The ticket is 
 1. Write one line that sets `sign` to `"positive"` or `"not positive"`.
 2. Find the smaller of two numbers with `?:`.
 3. Rewrite `if (x > 0) y = x; else y = -x;` as one line. What does it compute?
+
+## Answers
+
+1. `string sign = n > 0 ? "positive" : "not positive";`
+2. `int smallest = a < b ? a : b;`
+3. `y = x > 0 ? x : -x;`. It computes the absolute value.

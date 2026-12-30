@@ -1,6 +1,6 @@
 ---
 title: Types of loops
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -119,3 +119,18 @@ Prefer the range `for` when you do not need the position. Use an index `for` whe
 1. Which loop fits "ask for a password until correct"?
 2. Double every element of an array with a range `for`.
 3. Rewrite the `while` money example as a `for` loop. Is it clearer?
+
+## Answers
+
+1. A `do-while`, because the question must be asked at least once.
+2. `for (int& m : marks) m *= 2;`. The `&` is essential.
+3. One version:
+
+   ```cpp
+   int money = 10, years = 0;
+   for (; money < 100; money *= 2) {
+       years++;
+   }
+   ```
+
+   Most people find the `while` clearer, because the number of passes is not known in advance.

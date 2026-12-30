@@ -1,6 +1,6 @@
 ---
 title: Modulus operator
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -93,3 +93,18 @@ So test oddness with `n % 2 != 0`, not `n % 2 == 1`, which fails for negatives. 
 1. What is `100 % 7`?
 2. What day is 100 days after a Monday?
 3. Write a program that counts the digits of a positive number.
+
+## Answers
+
+1. `2`, because 14 × 7 is 98.
+2. Wednesday. `100 % 7` is 2, so it is two days after Monday.
+3. Remove one digit at a time:
+
+   ```cpp
+   int n = 4827, digits = 0;
+   while (n > 0) {
+       digits++;
+       n /= 10;
+   }
+   cout << digits << endl;   // 4
+   ```

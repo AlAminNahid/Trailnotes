@@ -1,6 +1,6 @@
 ---
 title: Size of data types (sizeof)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -98,3 +98,9 @@ Ordering members from large to small saves memory when you have millions of them
 1. How much memory do 1,000,000 `double` values need?
 2. Why does `sizeof(text)` not tell you the number of characters?
 3. Why might two structs with the same members have different sizes?
+
+## Answers
+
+1. 8,000,000 bytes, about 8 megabytes, with the usual 8-byte `double`.
+2. It measures the string **object**, which has a fixed size. The characters may be stored elsewhere. Use `text.length()`.
+3. A different member order can need a different amount of padding.

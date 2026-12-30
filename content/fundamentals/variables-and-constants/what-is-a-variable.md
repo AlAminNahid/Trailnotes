@@ -1,6 +1,6 @@
 ---
 title: What is a variable?
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -115,3 +115,9 @@ A variable should mean **one thing** for its whole life. Reusing `x` for a price
 1. After `int lives = 3; lives = lives - 1;`, what is in `lives`?
 2. What is wrong with swapping using only `a = b; b = a;`?
 3. Trace `int x = 4; int y = x * x; x = 1;`. What are `x` and `y`?
+
+## Answers
+
+1. `2`.
+2. After `a = b`, the old value of `a` is gone, so `b = a` just copies `b` back. Both end up with the original value of `b`.
+3. `x` is 1 and `y` is 16. Changing `x` later does not affect `y`.

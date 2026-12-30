@@ -1,6 +1,6 @@
 ---
 title: 1D arrays
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -110,3 +110,29 @@ Use `std::vector` as your default in real programs. Learn plain arrays first, be
 1. Print an array in reverse.
 2. Count the even numbers in it.
 3. Reverse the array in place by swapping from both ends.
+
+## Answers
+
+1. For an array of `SIZE` elements: `for (int i = SIZE - 1; i >= 0; i--) cout << a[i] << " ";`. It must start at `SIZE - 1`.
+2. Count inside the loop:
+
+   ```cpp
+   int a[] = {4, 7, 10, 3};
+   int evens = 0;
+   for (int n : a) {
+       if (n % 2 == 0) evens++;
+   }
+   cout << evens << endl;   // 2
+   ```
+
+3. Two positions move towards each other:
+
+   ```cpp
+   void reverseArray(int a[], int size) {
+       for (int left = 0, right = size - 1; left < right; left++, right--) {
+           int temp = a[left];
+           a[left] = a[right];
+           a[right] = temp;
+       }
+   }
+   ```

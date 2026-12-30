@@ -1,6 +1,6 @@
 ---
 title: Operator precedence and associativity
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -22,6 +22,8 @@ Highest first:
 | 8 | `&&` | left to right |
 | 9 | `\|\|` | left to right |
 | 10 | `?:` `=` `+=` and similar | right to left |
+
+The bitwise operators `&`, `^` and `|` sit between levels 7 and 8, below `==`. That surprises people, so always bracket them: `(flags & 1) == 0`.
 
 The idea to remember: **arithmetic, then comparison, then logic, then assignment.**
 
@@ -84,3 +86,9 @@ For long calculations, split the work into named variables.
 1. Evaluate `8 + 6 / 3 * 2 - 1`.
 2. Add brackets to show how `x > 1 || y > 2 && z` is grouped.
 3. Why does `1 / 2 * 8` give `0`?
+
+## Answers
+
+1. `11`. `6 / 3` is 2, `2 * 2` is 4, and `8 + 4 - 1` is 11.
+2. `(x > 1) || ((y > 2) && z)`.
+3. The two operators have equal precedence and group from the left. `1 / 2` is 0 with whole numbers, and `0 * 8` is 0.

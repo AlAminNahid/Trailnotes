@@ -1,6 +1,6 @@
 ---
 title: Constructors and destructors
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -88,7 +88,7 @@ Because destructors run automatically, even when a function leaves early, an obj
 
 - **Copy constructor:** `Student(const Student& other)` makes a new object from an existing one.
 - **Rule of zero:** prefer members such as `string` and `vector` that clean up themselves, so you write no destructor at all.
-- **Rule of three or five:** if a class manages a raw resource and needs a destructor, it usually needs custom copy and move operations too.
+- **Rule of three or five:** if a class manages a raw resource and needs a destructor, it usually needs custom copy and move operations too. The next note, Copy and move, shows how.
 - **`explicit`** on a one-parameter constructor stops surprising automatic conversions.
 
 ## Common mistakes
@@ -102,3 +102,19 @@ Because destructors run automatically, even when a function leaves early, an obj
 1. In what order are three local objects destroyed?
 2. Add a constructor to a `Rectangle` class.
 3. Why is the initializer list preferred?
+
+## Answers
+
+1. In reverse order of creation: third, second, first.
+2. One version:
+
+   ```cpp
+   class Rectangle {
+       double width, height;
+   public:
+       Rectangle(double w, double h) : width(w), height(h) {}
+       double area() const { return width * height; }
+   };
+   ```
+
+3. It gives members their value directly, without first creating and then overwriting them. For `const` members and references it is the only way.

@@ -1,6 +1,6 @@
 ---
 title: Pointers and functions
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -108,3 +108,21 @@ It is safe to return a pointer into data that outlives the function, such as an 
 1. Write a function that sets two variables to zero through pointers.
 2. Return a pointer to the largest element of an array.
 3. Why can a function not find the size of an array from its pointer?
+
+## Answers
+
+1. `void reset(int* a, int* b) { *a = 0; *b = 0; }`, called as `reset(&x, &y)`.
+2. It is safe, because the array belongs to the caller:
+
+   ```cpp
+   const int* largest(const int* data, int size) {
+       if (size <= 0) return nullptr;
+       const int* best = data;
+       for (int i = 1; i < size; i++) {
+           if (data[i] > *best) best = data + i;
+       }
+       return best;
+   }
+   ```
+
+3. A pointer holds only one address. The length is not stored with it.

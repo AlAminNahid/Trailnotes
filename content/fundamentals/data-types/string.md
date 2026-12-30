@@ -1,6 +1,6 @@
 ---
 title: String
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -81,3 +81,16 @@ Pass strings you only read as `const string&` to avoid copying them. And build l
 1. For `string w = "code";`, what are `w.length()` and `w[3]`?
 2. Read a full name with spaces and print how long it is.
 3. Why does `"Age: " + 5` not do what it looks like?
+
+## Answers
+
+1. `4` and `'e'`.
+2. Use `getline`, because `cin >>` stops at the first space:
+
+   ```cpp
+   string name;
+   getline(cin, name);
+   cout << name.length() << endl;
+   ```
+
+3. `"Age: "` is a plain character array. Adding 5 moves a pointer five places along it. Convert first: `"Age: " + to_string(5)`.

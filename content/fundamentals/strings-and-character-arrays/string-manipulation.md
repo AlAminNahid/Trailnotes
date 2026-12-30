@@ -1,6 +1,6 @@
 ---
 title: String manipulation
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -97,3 +97,24 @@ Building text piece by piece with `+=` is efficient. Repeated `insert` or `erase
 1. Extract the file extension from `"photo.jpg"`.
 2. Replace every space with `-`.
 3. Test whether two words are anagrams.
+
+## Answers
+
+1. Search for the **last** dot, because a name may contain several:
+
+   ```cpp
+   string file = "photo.jpg";
+   size_t dot = file.rfind('.');
+   if (dot != string::npos) cout << file.substr(dot + 1) << endl;
+   ```
+
+2. `for (char& c : s) if (c == ' ') c = '-';`
+3. Sort copies and compare them:
+
+   ```cpp
+   bool areAnagrams(string a, string b) {
+       sort(a.begin(), a.end());
+       sort(b.begin(), b.end());
+       return a == b;
+   }
+   ```

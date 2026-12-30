@@ -1,6 +1,6 @@
 ---
 title: Compound assignment
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -97,3 +97,9 @@ There is a subtle difference with conversions. If `c` is a `char`, `c = c + 1` p
 1. Start with `n = 10`. Apply `n += 5; n *= 2; n %= 7;`. What is `n`?
 2. What is `x` after `int x = 5; x -= 2 * 3;`?
 3. Why must an accumulator for a product start at `1`?
+
+## Answers
+
+1. `2`. The steps are 15, then 30, then `30 % 7`.
+2. `-1`. The right side is worked out first: `5 - 6`.
+3. Multiplying by 0 always gives 0. Starting at 1 leaves the first value unchanged.

@@ -1,6 +1,6 @@
 ---
 title: Static member functions
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -92,3 +92,18 @@ If a helper does not need any class data, ask whether it needs to be in a class 
 1. Why can a static function not read `name` of a student directly?
 2. Write `MathUtil::square`.
 3. What does a factory function give you that a constructor does not?
+
+## Answers
+
+1. It has no `this`, so it does not know **which** student's name is meant.
+2. One version:
+
+   ```cpp
+   class MathUtil {
+   public:
+       static double square(double x) { return x * x; }
+   };
+   ```
+
+   Call it with `MathUtil::square(4)`.
+3. A descriptive name, and several ways to create an object from the same parameter types.

@@ -1,6 +1,6 @@
 ---
 title: Understanding problem statements
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -85,3 +85,16 @@ In real jobs, the statement is often a short message from a colleague or a clien
 1. "Count the positive numbers in a list." Should `0` be counted?
 2. "Find two different numbers that add up to 10." List three questions you would ask.
 3. Write a test table with four rows for "print whether a person can vote".
+
+## Answers
+
+1. No. Zero is neither positive nor negative.
+2. For example: are the numbers whole? What should happen if no pair exists? If several pairs exist, do you want one or all of them?
+3. Assuming the voting age is 18:
+
+   | Input | Expected | What it checks |
+   | --- | --- | --- |
+   | `30` | can vote | The normal case |
+   | `10` | cannot vote | The other normal case |
+   | `18` | can vote | The boundary |
+   | `17` | cannot vote | Just below the boundary |

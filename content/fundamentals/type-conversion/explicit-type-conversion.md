@@ -1,6 +1,6 @@
 ---
 title: Explicit type conversion
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -106,3 +106,9 @@ A cast is you overriding the compiler. Before adding one to silence a warning, a
 1. Print the average of `int sum = 10, n = 4;` as `2.5`.
 2. What is `static_cast<int>(-2.7)`?
 3. How would you turn the text `"2026"` into a number?
+
+## Answers
+
+1. Convert before dividing: `cout << static_cast<double>(sum) / n;`.
+2. `-2`. A cast cuts towards zero.
+3. `int year = stoi("2026");`

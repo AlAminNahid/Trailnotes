@@ -1,6 +1,6 @@
 ---
 title: Pointer types
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -89,3 +89,9 @@ Modern C++ prefers objects that free memory automatically: `std::unique_ptr` for
 1. Which `const` form stops you changing the value but lets you re-point?
 2. What makes a pointer "dangling"?
 3. Who owns the memory behind a `unique_ptr`?
+
+## Answers
+
+1. `const int* p`.
+2. The memory it points to no longer exists, but the pointer still holds the address.
+3. The `unique_ptr` itself. It frees the memory when it is destroyed.

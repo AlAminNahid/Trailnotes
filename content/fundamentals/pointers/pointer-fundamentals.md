@@ -1,6 +1,6 @@
 ---
 title: Pointer fundamentals
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -87,3 +87,9 @@ Draw boxes and arrows. When pointer code confuses you, a sketch usually solves i
 1. After `int x = 5; int* p = &x; *p = *p + 1;`, what is `x`?
 2. What is the difference between `p = &y;` and `*p = y;`?
 3. Why set unused pointers to `nullptr`?
+
+## Answers
+
+1. `6`.
+2. `p = &y` makes `p` point to `y`. `*p = y` copies the value of `y` into whatever `p` already points to.
+3. A null pointer can be tested for. An uninitialized one looks valid and points to a random place.

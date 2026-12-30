@@ -1,6 +1,6 @@
 ---
 title: "How code runs: compilers and interpreters"
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -31,11 +31,11 @@ Building a C++ program has four stages. One command runs them all, but knowing t
 With the `g++` compiler:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra hello.cpp -o hello
+g++ -std=c++20 -Wall -Wextra hello.cpp -o hello
 ./hello
 ```
 
-- `-std=c++17` chooses the language version.
+- `-std=c++20` chooses the language version.
 - `-Wall -Wextra` turn on **warnings**.
 - `-o hello` names the output file.
 
@@ -72,3 +72,9 @@ Strictly speaking, "compiled" and "interpreted" describe how a language is usual
 1. Your program compiles and says that 2 + 3 is 6. Which kind of error is this?
 2. Name the four stages of building a C++ program.
 3. Why can a compiler catch some mistakes that an interpreter only finds later?
+
+## Answers
+
+1. A **logic error**. It follows the rules of the language but calculates the wrong thing.
+2. Preprocessing, compilation, assembly and linking.
+3. A compiler examines the whole program before it runs. An interpreter usually meets a mistake only when execution reaches that line.

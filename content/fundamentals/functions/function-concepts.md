@@ -1,6 +1,6 @@
 ---
 title: Function concepts
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -8,7 +8,7 @@ Beyond the basics, a few ideas make functions far more expressive: return paths,
 
 ## Return values
 
-`return` ends the function at once. A function that promises a value must return one on **every** path, or using the result is undefined behaviour.
+`return` ends the function at once. A function that promises a value must return one on **every** path. Reaching the closing brace without a `return` is undefined behaviour in C++, even if the caller ignores the result. (`main` is the one exception: it returns `0` by itself.)
 
 ```cpp
 int absolute(int n) {
@@ -85,7 +85,7 @@ factorial(3)
   = 6
 ```
 
-Each pending call occupies space on the call stack. Too deep, and you get a **stack overflow**. For simple repetition a loop is cheaper; recursion shines on naturally nested things such as folders and trees. Note also that `factorial(21)` no longer fits in a `long long`.
+Each pending call occupies space on the call stack. Too deep, and you get a **stack overflow**. For simple repetition a loop is cheaper; recursion shines on naturally nested things such as folders and trees. Note also that `factorial(21)` no longer fits in a `long long`. The Data Structures and Algorithms roadmap is the place to study recursion in depth.
 
 ## Pure functions
 
@@ -109,3 +109,23 @@ A **pure function** depends only on its inputs and changes nothing outside itsel
 1. Write a recursive function that sums 1 to `n`.
 2. Overload `describe` for an `int` and a `string`.
 3. Is a function that reads from the keyboard pure? Why?
+
+## Answers
+
+1. The base case is 0:
+
+   ```cpp
+   int sumTo(int n) {
+       if (n <= 0) return 0;
+       return n + sumTo(n - 1);
+   }
+   ```
+
+2. Two functions with the same name and different parameters:
+
+   ```cpp
+   void describe(int n) { cout << "Number " << n << endl; }
+   void describe(const string& s) { cout << "Text " << s << endl; }
+   ```
+
+3. No. Its result depends on what the user types, not only on its parameters.

@@ -1,6 +1,6 @@
 ---
 title: Input, process and output (IPO)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -31,7 +31,7 @@ It also remembers how many snacks are left. That remembered information is calle
 using namespace std;
 
 int main() {
-    double a, b;
+    double a = 0, b = 0;
     cin >> a >> b;                   // input
     double average = (a + b) / 2;    // process
     cout << average << endl;         // output
@@ -87,3 +87,18 @@ Keep the three parts **separate** in your code. A calculation that reads from th
 1. Identify input, process and output for converting Celsius to Fahrenheit with `F = C * 9 / 5 + 32`.
 2. What is the stored state in an online shopping basket?
 3. Write a program that reads the width and height of a room and prints its area, refusing negative values.
+
+## Answers
+
+1. Input: the temperature in Celsius. Process: multiply by 9, divide by 5, add 32. Output: the temperature in Fahrenheit.
+2. The items in the basket and their quantities. They are remembered between clicks.
+3. Check before you calculate:
+
+   ```cpp
+   double width = 0, height = 0;
+   if (!(cin >> width >> height) || width < 0 || height < 0) {
+       cout << "Please enter two values of zero or more." << endl;
+   } else {
+       cout << width * height << endl;
+   }
+   ```

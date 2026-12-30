@@ -1,6 +1,6 @@
 ---
 title: Implicit type conversion
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,9 @@ Large integers can lose precision when converted to `double` or `float`, because
 1. What are `b` and `c` in `int a = 5; double b = a / 2; double c = a / 2.0;`?
 2. Why is `'a' + 1` an `int`?
 3. Fix `double percent = passed / total * 100;` where both are integers.
+
+## Answers
+
+1. `b` is `2` and `c` is `2.5`.
+2. Small integer types such as `char` are promoted to `int` before any arithmetic.
+3. Make the first operand a `double`: `double percent = static_cast<double>(passed) / total * 100;`. Or write `100.0 * passed / total`.

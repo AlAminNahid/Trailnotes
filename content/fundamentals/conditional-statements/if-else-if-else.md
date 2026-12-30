@@ -1,6 +1,6 @@
 ---
 title: if, else if, else
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -123,3 +123,17 @@ Always use braces. Apple's well known "goto fail" security bug came from exactly
 1. Print whether a number is positive, negative or zero.
 2. What is wrong with checking `mark >= 40` before `mark >= 80`?
 3. Write a leap year check: divisible by 4, except centuries, unless divisible by 400.
+
+## Answers
+
+1. Three branches cover every number:
+
+   ```cpp
+   int n = -4;
+   if (n > 0) cout << "Positive" << endl;
+   else if (n < 0) cout << "Negative" << endl;
+   else cout << "Zero" << endl;
+   ```
+
+2. A mark of 95 also satisfies `mark >= 40`, so the first block runs and the higher grade is never reached.
+3. `bool isLeap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;`

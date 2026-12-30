@@ -1,6 +1,6 @@
 ---
 title: Polymorphism
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -97,3 +97,24 @@ Polymorphism is the cure for code like `if (type == "dog") ... else if (type == 
 1. What prints if `speak` is not virtual?
 2. Why can you not create a `Shape`?
 3. Add a `Cow` without changing `makeSpeak`.
+
+## Answers
+
+1. `...` twice. The function is then chosen by the type of the reference, `Animal`. (You would also have to remove `override`, or the code would not compile.)
+2. It has a pure virtual function, so it is incomplete. There is no `area` to run.
+3. Derive a new class from the `Animal` in this note:
+
+   ```cpp
+   class Animal {
+   public:
+       virtual void speak() const { cout << "..." << endl; }
+       virtual ~Animal() = default;
+   };
+
+   class Cow : public Animal {
+   public:
+       void speak() const override { cout << "Moo" << endl; }
+   };
+   ```
+
+   `makeSpeak` accepts it unchanged.

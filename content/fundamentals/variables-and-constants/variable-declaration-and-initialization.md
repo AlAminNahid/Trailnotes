@@ -1,6 +1,6 @@
 ---
 title: Variable declaration and initialization
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -30,6 +30,8 @@ A local variable that you do not initialize does **not** start at zero. Its cont
 int total;                 // indeterminate value
 int result = total + 5;    // bug: reading total
 ```
+
+C++26 softens this rule. Reading such a variable becomes **erroneous behaviour**: still a bug, but one with limited, defined consequences instead of none at all. Most code is built with older versions, so do not rely on it.
 
 The fix is one habit: **initialize every variable where you declare it.**
 
@@ -92,3 +94,9 @@ auto letter = 'A';     // char
 1. Label each line as declaration, initialization or assignment: `double p;`, `p = 2.5;`, `int q = 4;`.
 2. Why is `int sum;` followed by `sum = sum + 1;` a bug?
 3. What happens with `int n{2.5};`, and why is that helpful?
+
+## Answers
+
+1. Declaration, assignment, and declaration with initialization.
+2. `sum` has no starting value, so the right side reads something unpredictable. Write `int sum = 0;`.
+3. It does not compile, because the `.5` would be lost. You find the mistake while building and not from a wrong result later.

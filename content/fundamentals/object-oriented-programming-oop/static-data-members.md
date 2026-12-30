@@ -1,6 +1,6 @@
 ---
 title: Static data members
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -94,3 +94,20 @@ The `Player` example above counts correctly only if copies are not made; a copie
 1. Give each new `Ticket` the next number: 1, 2, 3.
 2. Why can `Player::count` be read before any player exists?
 3. What is risky about many changeable static members?
+
+## Answers
+
+1. The shared counter is increased for each new ticket:
+
+   ```cpp
+   class Ticket {
+       inline static int last = 0;
+       int number;
+   public:
+       Ticket() : number(++last) {}
+       int getNumber() const { return number; }
+   };
+   ```
+
+2. It belongs to the class and exists for the whole run of the program.
+3. They behave like global variables: any code with access can change them, tests affect each other, and several threads can collide.

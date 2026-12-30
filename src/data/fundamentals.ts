@@ -4,7 +4,7 @@ export const fundamentals: Roadmap = {
   slug: "fundamentals",
   title: "Programming Fundamentals",
   description:
-    "The 14 building blocks every programmer needs, from your first program to object oriented programming.",
+    "The building blocks every programmer needs, from your first program to object oriented programming, the standard library and multi-file projects.",
   icon: "code",
   status: "live",
   sections: [
@@ -30,6 +30,7 @@ export const fundamentals: Roadmap = {
               title: "How code runs: compilers and interpreters",
             },
             { id: "your-first-program", title: "Your first C++ program" },
+            { id: "cpp-versions", title: "C++ versions and which to use" },
           ],
         },
         {
@@ -142,11 +143,21 @@ export const fundamentals: Roadmap = {
           ],
         },
         {
+          id: "number-systems-and-bits",
+          title: "Number systems and bits",
+          items: [
+            { id: "binary-and-hexadecimal", title: "Binary and hexadecimal" },
+            { id: "bitwise-operators", title: "Bitwise operators" },
+            { id: "common-bit-tricks", title: "Common bit tricks" },
+          ],
+        },
+        {
           id: "conditional-statements",
           title: "Conditional statements",
           items: [
             { id: "if-else-if-else", title: "if, else if, else" },
             { id: "switch", title: "switch" },
+            { id: "project-calculator", title: "Project: simple calculator" },
           ],
         },
         {
@@ -157,6 +168,10 @@ export const fundamentals: Roadmap = {
             { id: "types-of-loops", title: "Types of loops" },
             { id: "loop-control-statements", title: "Loop control statements" },
             { id: "looping-concepts", title: "Looping concepts" },
+            {
+              id: "project-guessing-game",
+              title: "Project: number guessing game",
+            },
           ],
         },
         {
@@ -169,6 +184,16 @@ export const fundamentals: Roadmap = {
             },
             { id: "function-parameters", title: "Function parameters" },
             { id: "function-concepts", title: "Function concepts" },
+            { id: "project-unit-converter", title: "Project: unit converter" },
+          ],
+        },
+        {
+          id: "debugging-and-testing",
+          title: "Debugging and testing",
+          items: [
+            { id: "reading-compiler-errors", title: "Reading compiler errors" },
+            { id: "using-a-debugger", title: "Using a debugger" },
+            { id: "testing-your-code", title: "Testing your code" },
           ],
         },
         {
@@ -177,6 +202,8 @@ export const fundamentals: Roadmap = {
           items: [
             { id: "1d-arrays", title: "1D arrays" },
             { id: "2d-arrays", title: "2D arrays" },
+            { id: "vector", title: "Vectors (std::vector)" },
+            { id: "project-marks-report", title: "Project: marks report" },
           ],
         },
         {
@@ -198,6 +225,15 @@ export const fundamentals: Roadmap = {
             { id: "character-arrays", title: "Character arrays" },
             { id: "string-fundamentals", title: "String fundamentals" },
             { id: "string-manipulation", title: "String manipulation" },
+            { id: "project-text-analyser", title: "Project: text analyser" },
+          ],
+        },
+        {
+          id: "structs-and-enums",
+          title: "Structs and enums",
+          items: [
+            { id: "structs", title: "Structs" },
+            { id: "enums", title: "Enums" },
           ],
         },
         {
@@ -209,6 +245,7 @@ export const fundamentals: Roadmap = {
               id: "constructors-and-destructors",
               title: "Constructors and destructors",
             },
+            { id: "copy-and-move", title: "Copy and move" },
             { id: "core-oop-principles", title: "Core OOP principles" },
             { id: "inheritance", title: "Inheritance" },
             { id: "polymorphism", title: "Polymorphism" },
@@ -216,9 +253,56 @@ export const fundamentals: Roadmap = {
             { id: "static-member-functions", title: "Static member functions" },
             { id: "friend-functions", title: "Friend functions" },
             { id: "friend-classes", title: "Friend classes" },
+            { id: "operator-overloading", title: "Operator overloading" },
             {
               id: "composition-and-aggregation",
               title: "Composition and aggregation",
+            },
+            { id: "project-library-system", title: "Project: library system" },
+          ],
+        },
+        {
+          id: "templates-and-the-standard-library",
+          title: "Templates and the standard library",
+          items: [
+            { id: "templates", title: "Templates" },
+            { id: "map-and-set", title: "map and set" },
+            { id: "lambdas", title: "Lambdas" },
+            { id: "useful-algorithms", title: "Useful algorithms" },
+          ],
+        },
+        {
+          id: "error-handling",
+          title: "Error handling",
+          items: [
+            { id: "exceptions", title: "Exceptions" },
+            {
+              id: "choosing-how-to-report-errors",
+              title: "Choosing how to report errors",
+            },
+          ],
+        },
+        {
+          id: "working-with-files",
+          title: "Working with files",
+          items: [
+            {
+              id: "writing-and-reading-files",
+              title: "Writing and reading files",
+            },
+            { id: "processing-file-data", title: "Processing file data" },
+          ],
+        },
+        {
+          id: "organising-larger-programs",
+          title: "Organising larger programs",
+          items: [
+            { id: "header-files", title: "Header files" },
+            { id: "namespaces", title: "Namespaces" },
+            { id: "multi-file-programs", title: "Multi-file programs" },
+            {
+              id: "project-expense-tracker",
+              title: "Project: expense tracker",
             },
           ],
         },

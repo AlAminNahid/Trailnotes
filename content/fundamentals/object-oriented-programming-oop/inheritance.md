@@ -1,6 +1,6 @@
 ---
 title: Inheritance
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -80,3 +80,26 @@ A car **has an** engine; it is not an engine. Putting one object inside another 
 1. Is "`Library` inherits from `Book`" correct? Why not?
 2. In what order do the constructors of `Puppy : Dog : Animal` run?
 3. Create `Employee` and `Manager` classes.
+
+## Answers
+
+1. No. A library is not a book, it **has** books. Use composition.
+2. `Animal`, then `Dog`, then `Puppy`.
+3. A manager is an employee with something extra:
+
+   ```cpp
+   class Employee {
+   protected:
+       string name;
+   public:
+       Employee(string n) : name(n) {}
+       void work() const { cout << name << " works" << endl; }
+   };
+
+   class Manager : public Employee {
+       int teamSize;
+   public:
+       Manager(string n, int size) : Employee(n), teamSize(size) {}
+       void report() const { cout << name << " leads " << teamSize << endl; }
+   };
+   ```

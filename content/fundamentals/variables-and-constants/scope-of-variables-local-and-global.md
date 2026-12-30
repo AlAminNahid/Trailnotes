@@ -1,6 +1,6 @@
 ---
 title: Scope of variables (local and global)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -121,3 +121,9 @@ Give a value the smallest scope that works. Pass what a function needs as parame
 1. In the first example, which variables are local and which is global?
 2. What would `nextTicket()` return each time without `static`?
 3. Why is a global constant safer than a global variable?
+
+## Answers
+
+1. `visits` is global. `bonus` is local to `show()`, and `inner` is local to the inner block.
+2. Always `1`. The variable would be created again, starting at 0, on every call.
+3. Nothing can change it, so every part of the program can rely on its value.

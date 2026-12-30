@@ -1,6 +1,6 @@
 ---
 title: Character fundamentals
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,20 @@ A Bangla or Chinese character takes several bytes in UTF-8, so these tricks appl
 1. Count the vowels in a word.
 2. Swap the case of every letter.
 3. Shift each small letter by 3, wrapping from `z` to `a`.
+
+## Answers
+
+1. Convert to a small letter first, so that both cases count:
+
+   ```cpp
+   string word = "Education";
+   int vowels = 0;
+   for (unsigned char ch : word) {
+       char c = static_cast<char>(tolower(ch));
+       if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') vowels++;
+   }
+   cout << vowels << endl;   // 5
+   ```
+
+2. For an `unsigned char ch`: `char swapped = static_cast<char>(isupper(ch) ? tolower(ch) : toupper(ch));`. Characters that are not letters stay the same.
+3. `static_cast<char>((c - 'a' + 3) % 26 + 'a')`. The `% 26` takes care of the wrapping.

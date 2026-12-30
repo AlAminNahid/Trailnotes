@@ -1,6 +1,6 @@
 ---
 title: Pseudocode
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -121,3 +121,30 @@ Senior developers often write pseudocode as **comments** first, then fill in the
 1. Write pseudocode that prints the numbers from 10 down to 1.
 2. Write pseudocode that counts how many of five numbers are even.
 3. Swap your pseudocode with a friend. Can they follow it without asking you anything?
+
+## Answers
+
+1. One solution:
+
+   ```text
+   SET n TO 10
+   WHILE n >= 1 DO
+       PRINT n
+       SET n TO n - 1
+   END WHILE
+   ```
+
+2. One solution:
+
+   ```text
+   SET count TO 0
+   FOR i = 1 TO 5
+       READ number
+       IF number MOD 2 = 0 THEN
+           SET count TO count + 1
+       END IF
+   END FOR
+   PRINT count
+   ```
+
+3. If your friend has to ask something, that line is too vague. Rewrite it and try again.

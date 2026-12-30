@@ -1,6 +1,6 @@
 ---
 title: What is a programming problem?
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -77,3 +77,9 @@ And first make it **correct**, then make it **clear**, and only then make it **f
 1. For "check whether a number is even", write the input, output, constraints and one edge case.
 2. Write the algorithm for it in plain sentences.
 3. Think of a second algorithm for "find the sum of 1 to n". Which does less work when `n` is one million?
+
+## Answers
+
+1. Input: one whole number. Output: "even" or "odd". Constraint: it must be a whole number. Edge case: `0`, which is even.
+2. Divide the number by 2 and look at the remainder. If the remainder is 0, the number is even. Otherwise it is odd.
+3. Use the formula `n * (n + 1) / 2`. It takes three operations for any `n`, while adding one by one takes about a million steps.

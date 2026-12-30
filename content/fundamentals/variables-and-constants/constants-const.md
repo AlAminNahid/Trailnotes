@@ -1,6 +1,6 @@
 ---
 title: Constants (const)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,9 @@ Many senior developers make a variable `const` **by default** and remove the wor
 1. Name a tax rate of 15% as a constant.
 2. Which of these can be `constexpr`: the number of days in a week, the user's age, the size of a chess board?
 3. Why is `const` better than a comment saying "do not change this"?
+
+## Answers
+
+1. `const double TAX_RATE = 0.15;`, or with `constexpr`.
+2. The days in a week and the size of a chess board. The user's age is known only while the program runs, so it can be `const` but not `constexpr`.
+3. The compiler enforces `const`. A comment can be ignored or missed.

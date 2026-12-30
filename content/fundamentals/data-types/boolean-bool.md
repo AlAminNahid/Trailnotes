@@ -1,6 +1,6 @@
 ---
 title: Boolean (bool)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -62,7 +62,7 @@ bool passedAlso = mark >= 40;   // the same thing
 
 ## Going deeper: flags
 
-A boolean that records that something happened is called a **flag**:
+A boolean that records that something happened is called a **flag**. This example looks ahead to arrays and loops, which have their own groups later. For now, read `for (int n : numbers)` as "for each number in the list":
 
 ```cpp
 #include <iostream>
@@ -98,3 +98,9 @@ Be careful with functions that take several booleans, such as `createUser(true, 
 1. With `int x = 5;`, what is `x > 10`? What is `x != 10`?
 2. Rewrite `if (isValid == false)` cleanly.
 3. Why is `-3` treated as `true`?
+
+## Answers
+
+1. `x > 10` is `false`, and `x != 10` is `true`.
+2. `if (!isValid)`.
+3. In a condition, only zero counts as `false`. Every other number, negative ones included, counts as `true`.

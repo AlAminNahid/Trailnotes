@@ -1,6 +1,6 @@
 ---
 title: switch
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -107,10 +107,47 @@ This only works if you leave out `default`, so choose deliberately.
 
 - **Forgetting `break`.**
 - **Expecting ranges** to work.
-- **Declaring a variable inside a case** without braces, which does not compile.
+- **Initializing a variable inside a case** without braces. `case 1: int x = 2;` does not compile if another `case` or `default` follows, because jumping to that label would skip the initialization. Wrap the case body in `{ }`.
 
 ## Check yourself
 
 1. Write a switch for a four-option calculator using `'+'`, `'-'`, `'*'`, `'/'`.
 2. Group the months by 30 and 31 days.
 3. What happens if no case matches and there is no `default`?
+
+## Answers
+
+1. Check for division by zero as well:
+
+   ```cpp
+   double a = 8, b = 2;
+   char op = '/';
+   switch (op) {
+       case '+': cout << a + b << endl; break;
+       case '-': cout << a - b << endl; break;
+       case '*': cout << a * b << endl; break;
+       case '/':
+           if (b == 0) cout << "Cannot divide by zero" << endl;
+           else cout << a / b << endl;
+           break;
+       default: cout << "Unknown operator" << endl;
+   }
+   ```
+
+2. Group the cases that share a result:
+
+   ```cpp
+   int month = 4;
+   switch (month) {
+       case 4: case 6: case 9: case 11:
+           cout << 30 << endl;
+           break;
+       case 2:
+           cout << "28 or 29" << endl;
+           break;
+       default:
+           cout << 31 << endl;
+   }
+   ```
+
+3. Nothing inside the `switch` runs, and the program continues after it.

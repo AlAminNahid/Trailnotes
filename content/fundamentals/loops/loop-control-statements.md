@@ -1,6 +1,6 @@
 ---
 title: Loop control statements
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -113,3 +113,29 @@ One or two early exits make a loop clearer. Many of them scattered through a lon
 1. Find the first number from 100 upward that is divisible by 17.
 2. Sum 1 to 20, skipping multiples of 3.
 3. Why is `return` often better than a flag variable for nested loops?
+
+## Answers
+
+1. It is 102:
+
+   ```cpp
+   for (int n = 100; ; n++) {
+       if (n % 17 == 0) {
+           cout << n << endl;
+           break;
+       }
+   }
+   ```
+
+2. The result is 147:
+
+   ```cpp
+   int sum = 0;
+   for (int i = 1; i <= 20; i++) {
+       if (i % 3 == 0) continue;
+       sum += i;
+   }
+   cout << sum << endl;
+   ```
+
+3. It leaves every loop at once. A flag has to be set, and then checked in each outer loop.

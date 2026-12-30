@@ -1,6 +1,6 @@
 ---
 title: What is a programming language?
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -73,3 +73,9 @@ There is no best language, only a language that suits a job. Professionals often
 1. Why can a computer not run instructions written in everyday English?
 2. What is the difference between syntax and semantics? Give your own example of each kind of mistake.
 3. What does a high-level language hide from you, and why is that helpful?
+
+## Answers
+
+1. Everyday language is ambiguous, and a computer cannot use context or common sense to choose the right meaning.
+2. Syntax is the grammar, semantics is the meaning. A missing `;` is a syntax mistake. Adding where you should multiply is a semantic one.
+3. It hides hardware details such as processor instructions and memory addresses, so you can think about the problem and run the code on different machines.

@@ -1,6 +1,6 @@
 ---
 title: Narrowing and widening conversion
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -95,3 +95,9 @@ Narrowing bugs hide because small test values work perfectly. They appear in pro
 1. Classify each: `long long x = 5;`, `int y = 9.7;`, `float f = 2.5;`.
 2. What does `y` hold?
 3. How does `{ }` initialization help you?
+
+## Answers
+
+1. The first is widening. The second is narrowing. The third is `double` to `float`, which is narrowing by type, although 2.5 happens to fit exactly.
+2. `9`. The fraction is cut off.
+3. It refuses to compile a narrowing conversion that could lose information.

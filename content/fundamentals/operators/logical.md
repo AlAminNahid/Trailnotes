@@ -1,6 +1,6 @@
 ---
 title: Logical operators
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -100,3 +100,9 @@ When a condition grows long, give its parts names: `bool isAdult = age >= 18;`. 
 1. Write the condition for a weekend, given `day` from 1 (Monday) to 7.
 2. Simplify `!(age < 18 || banned)`.
 3. Why is the order important in `p != nullptr && p->isValid()`?
+
+## Answers
+
+1. `day == 6 || day == 7`.
+2. `age >= 18 && !banned`.
+3. If `p` is null, the left side is false and the right side is never evaluated. In the other order, the program would follow a null pointer first.

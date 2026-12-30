@@ -1,6 +1,6 @@
 ---
 title: 2D arrays
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -85,7 +85,7 @@ It can be sized while the program runs.
 ## Common mistakes
 
 - **Swapping row and column indexes.**
-- **Using `grid[1,2]`.** That means `grid[2]`, because of the comma operator. Write `grid[1][2]`.
+- **Using `grid[1,2]`.** Up to C++20 this compiled and meant `grid[2]`, because of the comma operator. Since C++23 it is an error for a built-in array. Write `grid[1][2]`.
 - **Looping to the wrong limit** on a non-square grid.
 
 ## Check yourself
@@ -93,3 +93,24 @@ It can be sized while the program runs.
 1. Find the largest value in a grid and its position.
 2. Sum the main diagonal of a 3 by 3 grid.
 3. Print the transpose: rows become columns.
+
+## Answers
+
+1. Remember the position together with the value:
+
+   ```cpp
+   int grid[2][3] = {{4, 9, 2}, {7, 1, 5}};
+   int bestRow = 0, bestCol = 0;
+   for (int r = 0; r < 2; r++) {
+       for (int c = 0; c < 3; c++) {
+           if (grid[r][c] > grid[bestRow][bestCol]) {
+               bestRow = r;
+               bestCol = c;
+           }
+       }
+   }
+   cout << grid[bestRow][bestCol] << " at " << bestRow << "," << bestCol << endl;
+   ```
+
+2. On the main diagonal, row and column are equal, so one loop is enough: `for (int i = 0; i < 3; i++) sum += grid[i][i];`.
+3. Swap the two loops and still read `grid[r][c]`: the outer loop goes over the columns and the inner one over the rows.

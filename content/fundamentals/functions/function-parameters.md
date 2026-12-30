@@ -1,6 +1,6 @@
 ---
 title: Function parameters
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -112,3 +112,9 @@ If a function needs five or six parameters, it is probably doing too much, or so
 1. Write a function that doubles the caller's variable.
 2. Why is `const string&` better than `string` for printing?
 3. Which parameter style would you use for `applyDiscount(price)` returning a new price?
+
+## Answers
+
+1. `void doubleIt(int& n) { n *= 2; }`
+2. It avoids copying the text, and promises not to change it.
+3. By value: `double applyDiscount(double price)`. It is a small value, and the original should stay unchanged.

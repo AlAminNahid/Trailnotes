@@ -1,6 +1,6 @@
 ---
 title: Introduction to functions
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -104,3 +104,9 @@ Larger projects put declarations in **header files** (`.h`) and definitions in `
 1. Write `isEven(int n)` that returns a `bool`.
 2. Write `celsiusToFahrenheit`.
 3. What is the difference between a declaration and a definition?
+
+## Answers
+
+1. `bool isEven(int n) { return n % 2 == 0; }`
+2. `double celsiusToFahrenheit(double c) { return c * 9 / 5 + 32; }`
+3. A declaration gives the name, parameters and return type. A definition also contains the body.

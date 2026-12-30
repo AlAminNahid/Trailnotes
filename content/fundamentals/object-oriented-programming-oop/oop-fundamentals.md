@@ -1,6 +1,6 @@
 ---
 title: OOP fundamentals
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,19 @@ A good class protects a promise that must always hold, such as "the balance is n
 1. Write a `Rectangle` class with a function that returns its area.
 2. Why is `balance` private?
 3. Name the data and behaviour of a `Book` in a library.
+
+## Answers
+
+1. Private data, set once by the constructor:
+
+   ```cpp
+   class Rectangle {
+       double width, height;
+   public:
+       Rectangle(double w, double h) : width(w), height(h) {}
+       double area() const { return width * height; }
+   };
+   ```
+
+2. So that it can change only through `deposit` and `withdraw`, which enforce the rules.
+3. Data: title, author, whether it is on loan. Behaviour: lend, return, check availability.

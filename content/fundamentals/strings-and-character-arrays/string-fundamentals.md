@@ -1,6 +1,6 @@
 ---
 title: String fundamentals
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -95,3 +95,31 @@ getline(cin, line);   // a full line
 1. Count the spaces in a line.
 2. Reverse a string.
 3. Check whether a word is a palindrome.
+
+## Answers
+
+1. Check each character:
+
+   ```cpp
+   string line = "one two three";
+   int spaces = 0;
+   for (char c : line) {
+       if (c == ' ') spaces++;
+   }
+   cout << spaces << endl;   // 2
+   ```
+
+2. `string reversed(s.rbegin(), s.rend());`, or `reverse(s.begin(), s.end());` from `<algorithm>`.
+3. Compare from both ends:
+
+   ```cpp
+   bool isPalindrome(const string& s) {
+       int left = 0, right = static_cast<int>(s.size()) - 1;
+       while (left < right) {
+           if (s[left] != s[right]) return false;
+           left++;
+           right--;
+       }
+       return true;
+   }
+   ```

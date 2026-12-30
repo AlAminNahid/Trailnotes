@@ -1,6 +1,6 @@
 ---
 title: Relational operators
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -80,3 +80,9 @@ if (x > 10 && x < 20)     // right
 1. Write a condition for "age from 13 to 19 inclusive".
 2. Which values would you test for "discount when the total is over 100"?
 3. Why is `"apple" < "banana"` true when both are `std::string`?
+
+## Answers
+
+1. `age >= 13 && age <= 19`.
+2. 99, 100 and 101 (or 99.99, 100 and 100.01 for prices). Exactly 100 should get no discount.
+3. Strings are compared character by character, and `'a'` has a smaller code than `'b'`.

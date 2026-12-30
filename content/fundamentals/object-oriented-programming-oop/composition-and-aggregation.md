@@ -1,6 +1,6 @@
 ---
 title: Composition and aggregation
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -99,3 +99,9 @@ When you design classes, state the ownership aloud: "the order owns its lines, a
 1. Classify: a book and its pages; a library and its members.
 2. Who should delete the players?
 3. Why can composition be more flexible than inheritance?
+
+## Answers
+
+1. A book and its pages: composition. A library and its members: aggregation, because the people exist without the library.
+2. Whoever owns them. In the example they are ordinary local variables, so nobody calls `delete`. The team must never delete them.
+3. A part can be replaced by another while the program runs, and the class depends only on what the part can do. An inheritance relationship is fixed when the code is compiled.

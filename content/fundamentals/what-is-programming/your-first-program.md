@@ -1,6 +1,6 @@
 ---
 title: Your first C++ program
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -43,7 +43,7 @@ Most instructions end with a **semicolon**. It plays the role of the full stop i
 You can start with any online C++ compiler and install nothing. On your own computer, save the code as `hello.cpp`, then:
 
 ```bash
-g++ -std=c++17 -Wall hello.cpp -o hello
+g++ -std=c++20 -Wall hello.cpp -o hello
 ./hello
 ```
 
@@ -98,3 +98,22 @@ Good comments explain **why** something is done. The code already shows what it 
 1. Change the program to print your name on one line and your city on the next.
 2. Remove one semicolon on purpose and compile. Read the message. Which line does it point to?
 3. Write a program that asks for a favourite food and replies with a sentence that uses it.
+
+## Answers
+
+1. Use two output lines inside `main`:
+
+   ```cpp
+   cout << "Amina Rahman" << endl;
+   cout << "Dhaka" << endl;
+   ```
+
+2. Often the line **after** the missing semicolon, because that is where the compiler notices the problem. Some compilers point to the end of the correct line.
+3. The important part is reading the whole line:
+
+   ```cpp
+   string food;
+   cout << "What is your favourite food? ";
+   getline(cin, food);
+   cout << "I would love to try " << food << "!" << endl;
+   ```

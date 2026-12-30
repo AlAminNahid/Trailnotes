@@ -1,6 +1,6 @@
 ---
 title: Looping concepts
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -106,3 +106,35 @@ Do not calculate the same unchanging value on every pass. And never use a `doubl
 1. Find the smallest value in an array.
 2. Print the 5 times table, then all tables from 1 to 5.
 3. Print a triangle that is upside down.
+
+## Answers
+
+1. Start from a real element:
+
+   ```cpp
+   int numbers[] = {8, 3, 5};
+   int smallest = numbers[0];
+   for (int n : numbers) {
+       if (n < smallest) smallest = n;
+   }
+   cout << smallest << endl;
+   ```
+
+2. For one table, use the inner loop alone with `t = 5`. For all of them, nest the loops:
+
+   ```cpp
+   for (int t = 1; t <= 5; t++) {
+       for (int i = 1; i <= 10; i++) {
+           cout << t << " x " << i << " = " << t * i << endl;
+       }
+   }
+   ```
+
+3. Count the rows downwards:
+
+   ```cpp
+   for (int row = 4; row >= 1; row--) {
+       for (int col = 1; col <= row; col++) cout << "*";
+       cout << endl;
+   }
+   ```

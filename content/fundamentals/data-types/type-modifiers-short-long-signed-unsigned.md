@@ -1,6 +1,6 @@
 ---
 title: Type modifiers (short, long, signed, unsigned)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -76,3 +76,9 @@ Use `int` by default and `long long` when values can pass about 2 billion. Do no
 1. Which type would hold 8 billion safely?
 2. What does `unsigned x = 3; x - 5` produce, in plain words?
 3. When would `int32_t` be a better choice than `int`?
+
+## Answers
+
+1. `long long`, or `int64_t`.
+2. A huge positive number. It cannot go below zero, so it wraps around to near the top of the range (4294967294 with a 32-bit `unsigned`).
+3. When the size must be exactly the same everywhere, as in a file format or a network message.

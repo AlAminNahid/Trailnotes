@@ -1,6 +1,6 @@
 ---
 title: Character arrays
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -86,3 +86,18 @@ C libraries, operating system interfaces and much existing code use C strings, a
 1. What are `strlen` and the minimum array size for `"hello"`?
 2. Write your own version of `strlen` with a loop.
 3. Why is `strcpy` risky?
+
+## Answers
+
+1. `strlen` gives 5, and the array needs at least 6 places, one of them for `'\0'`.
+2. Count until the terminator:
+
+   ```cpp
+   int myLength(const char* s) {
+       int n = 0;
+       while (s[n] != '\0') n++;
+       return n;
+   }
+   ```
+
+3. It does not know the size of the destination, so text that is too long overwrites other memory.

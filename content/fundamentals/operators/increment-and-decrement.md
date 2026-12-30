@@ -1,6 +1,6 @@
 ---
 title: Increment and decrement
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -89,3 +89,9 @@ Use `++` on its own line or in a loop step. The moment a reader has to stop and 
 1. With `int n = 10;`, what does `cout << n--;` print, and what is `n` after it?
 2. What does `cout << --n;` print next?
 3. Rewrite `total = items[i++];` as two clear lines.
+
+## Answers
+
+1. It prints `10`, and afterwards `n` is `9`.
+2. `8`. The value is reduced before it is used.
+3. `total = items[i];` and then `i++;`.

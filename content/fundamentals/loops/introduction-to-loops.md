@@ -1,6 +1,6 @@
 ---
 title: Introduction to loops
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -81,3 +81,9 @@ Before running a new loop, check three cases in your head: **zero** iterations, 
 1. Print the even numbers from 2 to 20.
 2. Print a countdown from 10 to 1.
 3. How many times is the condition checked in `for (int i = 0; i < 5; i++)`?
+
+## Answers
+
+1. `for (int i = 2; i <= 20; i += 2) cout << i << " ";`
+2. `for (int i = 10; i >= 1; i--) cout << i << " ";`
+3. Six times: five checks are true, and the sixth is false and ends the loop.

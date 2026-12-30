@@ -1,6 +1,6 @@
 ---
 title: Character (char)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -88,3 +88,9 @@ Use the library rather than memorising ranges: `<cctype>` offers `isdigit`, `isa
 1. What does `'C' + 2` print, and how would you print `E` instead?
 2. Convert the character `'9'` to the number 9.
 3. Why can the text of a Bangla word be longer in bytes than it looks?
+
+## Answers
+
+1. It prints `69`, because the result is an `int`. To see the letter, use `static_cast<char>('C' + 2)`.
+2. `'9' - '0'` gives 9.
+3. In UTF-8, each Bangla letter takes three bytes, so the byte count is larger than the number of letters.

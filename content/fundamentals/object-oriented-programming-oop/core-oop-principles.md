@@ -1,6 +1,6 @@
 ---
 title: Core OOP principles
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -97,3 +97,24 @@ Do not build deep class hierarchies to look sophisticated. Most good designs use
 1. Which principle keeps a balance from going negative?
 2. Give a real example of abstraction from your phone.
 3. Add a `Rectangle` to the program. What did you have to change?
+
+## Answers
+
+1. Encapsulation.
+2. For example, tapping the camera button. You do not see how the sensor, focus and storage work.
+3. You write one new class and add one object to the list. The loop stays the same:
+
+   ```cpp
+   class Shape {
+   public:
+       virtual double area() const = 0;
+       virtual ~Shape() = default;
+   };
+
+   class Rectangle : public Shape {
+       double width, height;
+   public:
+       Rectangle(double w, double h) : width(w), height(h) {}
+       double area() const override { return width * height; }
+   };
+   ```

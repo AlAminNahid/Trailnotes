@@ -1,6 +1,6 @@
 ---
 title: Assignment operator
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -88,3 +88,9 @@ The value is converted to the type of the left side. `int n = 0; n = 2.9;` store
 1. After `int x = 3, y = 8; x = y; y = x;`, what are both values?
 2. Why does `x + 1 = y;` not compile?
 3. What does `a = b = 10` do, step by step?
+
+## Answers
+
+1. Both are `8`. The original 3 was overwritten before it could be used.
+2. `x + 1` is a temporary result with no place to store a value, so it cannot be on the left.
+3. First `b = 10` stores 10 in `b`. Its result, `b`, is then assigned to `a`. Both hold 10.

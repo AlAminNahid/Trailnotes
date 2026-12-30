@@ -1,6 +1,6 @@
 ---
 title: Floating-point (float, double)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,9 @@ cout << fixed << setprecision(2) << 19.5 << endl;   // 19.50
 1. Why does `double half = 1 / 2;` give `0`?
 2. Which type would you use for a price, and how would you store it?
 3. Write a test for "are these two `double` values practically equal?"
+
+## Answers
+
+1. `1 / 2` is worked out first with whole numbers and gives 0. Only then is it converted to `0.0`. Write `1.0 / 2`.
+2. An integer type, holding the smallest unit. 19.99 is stored as 1999 cents.
+3. Compare the difference with a tolerance: `fabs(a - b) < 1e-9`. Scale the tolerance if the values are very large or very small.

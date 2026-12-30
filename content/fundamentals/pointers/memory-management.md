@@ -1,6 +1,6 @@
 ---
 title: Memory management
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -95,3 +95,9 @@ In new code: use local variables first, then `std::vector` and `std::string`, th
 1. Why does a local variable not need `delete`?
 2. What is the bug in `int* p = new int; p = new int; delete p;`?
 3. How does `unique_ptr` prevent a leak?
+
+## Answers
+
+1. It lives on the stack, and is removed automatically at the end of its block.
+2. The first `int` is leaked. Its address was overwritten, so it can never be freed.
+3. Its destructor frees the memory when the `unique_ptr` is destroyed, even if the function ends early.

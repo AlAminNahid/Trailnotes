@@ -1,6 +1,6 @@
 ---
 title: Integer (int)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -84,3 +84,9 @@ A leading zero means base 8, so `010` is **eight**. Do not pad numbers with zero
 1. What are `20 / 6` and `20 % 6`?
 2. Use `/` and `%` to split `135` minutes into hours and minutes.
 3. Why can `(a + b) / 2` overflow for two large values, and how does `a + (b - a) / 2` help?
+
+## Answers
+
+1. `3` and `2`.
+2. `135 / 60` is 2 hours, and `135 % 60` is 15 minutes.
+3. The sum `a + b` may go beyond the largest `int` before the division happens. When `a` and `b` are not negative and `b >= a`, the difference `b - a` always fits, and so does the final result.

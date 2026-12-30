@@ -1,6 +1,6 @@
 ---
 title: Variable naming conventions
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -86,3 +86,9 @@ If you struggle to name something, you often do not yet understand what it is fo
 1. Which are valid: `ticket price`, `ticketPrice`, `1price`, `price_2`, `class`?
 2. Improve these names: `int n; // number of students`, `bool flag; // user logged in`.
 3. Why is `delaySeconds` better than `delay`?
+
+## Answers
+
+1. `ticketPrice` and `price_2` are valid. `ticket price` has a space, `1price` starts with a digit, and `class` is a keyword.
+2. `studentCount` and `isLoggedIn`.
+3. It states the unit, so nobody passes milliseconds by mistake.

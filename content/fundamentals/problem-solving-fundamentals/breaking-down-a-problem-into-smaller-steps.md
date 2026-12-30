@@ -1,6 +1,6 @@
 ---
 title: Breaking down a problem into smaller steps
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -105,3 +105,19 @@ Do not build everything and then test it. Finish one small step, run it, check i
 1. Break down "find the average mark of a class" into steps.
 2. In the shop example, what does a subtotal of exactly `100` pay? Is that what the statement said?
 3. Draw a top-down tree for a program that runs a simple quiz.
+
+## Answers
+
+1. Read the marks, add them up, count them, check that the count is not zero, divide the total by the count, show the result.
+2. It pays the full `100`. The statement says "over 100", so exactly 100 gets no discount. The code matches, because it uses `>`.
+3. One possible tree:
+
+   ```text
+   Run a quiz
+   ├── Load the questions
+   ├── For each question
+   │   ├── Show it
+   │   ├── Read the answer
+   │   └── Check it and update the score
+   └── Show the final score
+   ```

@@ -1,6 +1,6 @@
 ---
 title: Friend classes
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -79,3 +79,9 @@ Treat a friend class as something that needs justifying in a code review. Often 
 1. Can `Engine` read a private member of `Mechanic` here?
 2. Give one example where two classes belong closely together.
 3. How could `Engine` offer cooling without any friend?
+
+## Answers
+
+1. No. Friendship works in one direction only.
+2. A linked list and its node, or a container and its iterator.
+3. With a public function that keeps control of the rules, such as `void coolBy(int degrees)`.

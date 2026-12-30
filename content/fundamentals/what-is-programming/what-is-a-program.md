@@ -1,6 +1,6 @@
 ---
 title: What is a program?
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -83,3 +83,9 @@ Code is read far more often than it is written, mostly by people: your teammates
 1. Write instructions for brushing your teeth, for someone who does only what you say. Which steps did you nearly forget?
 2. Name three programs you used today. For each, what was the input and what was the output?
 3. In your own words, what is the difference between a program and a process?
+
+## Answers
+
+1. There is no single answer. Commonly forgotten steps are opening the tube, wetting the brush, turning off the tap and saying when to stop. A computer would need every one.
+2. For example, a messaging app: the input is what you type, and the output is the message on both screens. A calculator: the input is the keys, and the output is the result.
+3. A program is a file on the disk. A process is that program while it is running, with its own memory.

@@ -1,6 +1,6 @@
 ---
 title: Flowchart
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -129,3 +129,16 @@ Teams rarely draw flowcharts for every function, because they are slow to keep u
 1. Draw a chart that prints "Adult" for an age of 18 or more, and "Minor" otherwise.
 2. Draw a chart for the largest of three numbers.
 3. Draw a chart that keeps asking for a password until it is correct. Where is the loop?
+
+## Answers
+
+1. The shape is the same as the even or odd chart, with another question:
+
+   ```text
+   ( Start ) -> / Read age / -> < age >= 18? >
+       Yes -> / Print Adult / -> ( End )
+       No  -> / Print Minor / -> ( End )
+   ```
+
+2. Set `largest = a`. Ask "is b > largest?" and if yes, set `largest = b`. Ask "is c > largest?" and if yes, set `largest = c`. Print `largest`. That is two diamonds, one after the other.
+3. Read the password, then ask "is it correct?". "Yes" goes to the end. "No" goes **back up** to reading the password. That upward arrow is the loop.

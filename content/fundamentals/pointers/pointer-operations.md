@@ -1,6 +1,6 @@
 ---
 title: Pointer operations
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,3 +96,18 @@ Arithmetic is only valid **within one array** (plus the one-past-end position). 
 1. Print an array backwards using a pointer.
 2. What is `*(nums + 1) + 1` for the array above?
 3. Why is `*(nums + 4)` wrong although `nums + 4` is allowed?
+
+## Answers
+
+1. Start one past the end and step back before reading:
+
+   ```cpp
+   int nums[] = {10, 20, 30, 40};
+   for (int* p = nums + 4; p != nums; ) {
+       p--;
+       cout << *p << " ";
+   }
+   ```
+
+2. `21`. It reads 20, then adds 1.
+3. `nums + 4` is only a position, one past the end, and may be used for comparing. No element lives there, so reading it is undefined behaviour.

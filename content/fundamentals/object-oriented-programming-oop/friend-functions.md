@@ -1,6 +1,6 @@
 ---
 title: Friend functions
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -92,3 +92,9 @@ Before adding a friend, ask: can the function do its job using the public interf
 1. Add a friend that compares two `Box` widths.
 2. Why can `operator<<` not be an ordinary member?
 3. When would a public getter be better than a friend?
+
+## Answers
+
+1. Inside `Box`: `friend bool isWider(const Box& a, const Box& b) { return a.width > b.width; }`
+2. A member function needs its own object on the left side. In `cout << p`, the left side is the stream.
+3. When many parts of the program have a good reason to read the value, and reading it breaks no rule.

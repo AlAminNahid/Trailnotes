@@ -1,6 +1,6 @@
 ---
 title: Void (void)
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -79,3 +79,9 @@ Ask whether a function should **return** a result instead of printing it. A func
 1. Should a function that shows today's date be `void`? What about one that works out an age?
 2. What does `return;` do inside a `void` function?
 3. Turn a function that prints the square of a number into one that returns it.
+
+## Answers
+
+1. Showing the date only acts, so `void` is fine. Working out an age produces a result, so it should return an `int`.
+2. It leaves the function at once, without giving back a value.
+3. `int square(int n) { return n * n; }`. The caller can now print it, store it or test it.
