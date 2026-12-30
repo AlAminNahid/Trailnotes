@@ -1,138 +1,142 @@
 ---
 title: How a backend works
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
 
-When you open `https://api.example.com/users`, your request passes through several stops before your code sees it. Knowing those stops tells you where to look when something fails.
+In the last note, the browser and the server were on the same laptop. In real life they may be thousands of kilometres apart. This note follows **one request** on its way from your browser to the backend and back.
 
-## The whole journey
+Do not try to remember every name. Just understand the **order of the stops**.
 
-```text
-Browser
-  │ 1. DNS: which IP address is api.example.com?
-  │ 2. Connect and set up encryption (HTTPS)
-  ▼
-Firewall            3. Is this port allowed in?
-  ▼
-Reverse proxy       4. Which application should get this?
-  ▼
-Your application    5. Run the code, ask the database
-  ▼
-Response            6. Travels back the same way
-```
+## Think of visiting a big office
 
-This is the classic setup on a single server. The names change between providers, but the jobs stay.
+You want to talk to Mina, who works in a big office building.
 
-## 1. DNS: from name to address
+1. You look up the **address** of the building.
+2. You make sure it is **really the right building**.
+3. A **guard** at the gate decides whether you may enter.
+4. The **reception desk** sends you to the right room.
+5. **Mina** listens and answers you.
+6. You go **home** with the answer.
 
-Computers find each other by IP address, not by name. The **Domain Name System** is the internet's directory. Two record types matter at the start:
+A request makes the same journey:
 
-| Record            | Points a name to |
-| ----------------- | ---------------- |
-| A (AAAA for IPv6) | An IP address    |
-| CNAME             | Another name     |
+| Stop | In the office | On the internet |
+| --- | --- | --- |
+| 1 | Address book | **DNS** |
+| 2 | Checking that the building is real | **HTTPS** |
+| 3 | The guard | **Firewall** |
+| 4 | The reception desk | **Reverse proxy** |
+| 5 | Mina | **Your backend code** |
+| 6 | Going home with the answer | **The response** |
 
-Answers are **cached** for a time set by each record (its TTL), so a DNS change is not seen by everyone at once.
+Now we walk through it. Imagine that you open `https://pizza.example.com/menu`.
 
-## 2. A secure connection
+## Stop 1: DNS finds the address
 
-The browser opens a connection to that address, normally on port 443, and the two sides agree on encryption using **TLS**. The server proves who it is with a **certificate**. After this, people in between cannot read or quietly change the messages.
+Computers do not know names. They know **IP addresses**, which are numbers such as `203.0.113.10`.
 
-Certificates expire, so renewal should be automatic. Public certificate lifetimes are getting shorter: Let's Encrypt plans to move from 90 days to 45 days in stages, finishing in 2028. Nobody wants to renew by hand that often.
+**DNS** is the address book of the internet. Your browser asks: "What is the number of `pizza.example.com`?", and DNS answers: "`203.0.113.10`".
 
-## 3. The firewall
+Your computer remembers the answer for a while, so it does not have to ask every time. This is also why a change of address is not seen by everybody at once.
 
-A **firewall** decides which traffic may reach the machine. Cloud providers give you one (AWS calls it a security group). A typical web server allows:
+## Stop 2: HTTPS makes it safe
 
-- **443** for HTTPS.
-- **80** for HTTP, usually only to redirect people to HTTPS.
-- **22** for remote login, limited to trusted addresses.
+Without protection, anybody between you and the server could read your messages, like a postcard. **HTTPS** puts the message in a locked envelope. It does two things:
 
-Everything else stays closed, including your database port. If your server runs perfectly but nobody can reach it, check here early.
+- It **encrypts** the message, so nobody on the way can read it.
+- It **proves** that you are talking to the real `pizza.example.com`. The server shows a **certificate**, which is like an ID card for websites.
 
-## 4. The reverse proxy
+Certificates run out after some time and must be renewed. This should happen automatically, because they are getting shorter. For example, [Let's Encrypt](https://letsencrypt.org/2025/12/02/from-90-to-45), which gives out free certificates, is going from 90 days to 45 days by 2028.
 
-A **reverse proxy** is a server that stands in front of your application and passes requests to it. **Nginx** and **Caddy** are common choices. It can handle certificates, redirect HTTP to HTTPS, send different domains to different applications and spread traffic across several copies.
+## Stop 3: the firewall guards the gate
 
-A trimmed Nginx example (a tool such as Certbot normally adds the certificate lines):
+A **firewall** is the guard. It has a list of ports (remember, the room numbers) that visitors may use. For a normal web server:
 
-```nginx
-server {
-    listen 443 ssl;
-    server_name api.example.com;
+| Port | Used for | Open to |
+| --- | --- | --- |
+| 443 | HTTPS, the normal website | Everybody |
+| 80 | HTTP, only to send people on to HTTPS | Everybody |
+| 22 | Remote login for the developer | Only you |
+| The database port | The database | **Nobody outside** |
 
-    ssl_certificate     /etc/ssl/example/fullchain.pem;
-    ssl_certificate_key /etc/ssl/example/privkey.pem;
+If your server works but nobody can reach it, look here.
 
-    location / {
-        proxy_pass http://127.0.0.1:3000;
-        proxy_set_header Host              $host;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
+## Stop 4: the reverse proxy is the reception desk
 
-The application listens on port 3000 and only on `127.0.0.1`, so the outside world can reach it only through the proxy.
-
-## 5. Your application
-
-Now your code runs. Because a proxy is in the middle, your app sees the proxy's address as the caller. The original details arrive in headers:
-
-```js
-import { createServer } from "node:http";
-
-createServer((req, res) => {
-  console.log(req.method, req.url);
-  res.writeHead(200, { "Content-Type": "application/json" });
-  res.end(
-    JSON.stringify({
-      host: req.headers.host,
-      forwardedFor: req.headers["x-forwarded-for"] ?? null,
-      protocol: req.headers["x-forwarded-proto"] ?? "http",
-    }),
-  );
-}).listen(3000, "127.0.0.1");
-```
-
-Pretend to be the proxy:
-
-```bash
-curl -H "X-Forwarded-For: 203.0.113.7" -H "X-Forwarded-Proto: https" http://localhost:3000/users
-```
+One computer can run several programs: the pizza backend, a blog and an admin tool. The **reverse proxy** stands in front of them and sends each visitor to the right one.
 
 ```text
-{"host":"localhost:3000","forwardedFor":"203.0.113.7","protocol":"https"}
+pizza.example.com  --+                         +--> pizza backend (port 3000)
+                     +--> reverse proxy (443) -+
+blog.example.com   --+                         +--> blog          (port 4000)
 ```
 
-You just invented those headers, and the app believed you. That is why you trust `X-Forwarded-*` headers only when your own proxy set them.
+It usually looks after the HTTPS certificate too, so your own code does not have to. Two well-known programs for this job are **Nginx** and **Caddy**.
 
-In production something must also keep the program running and restart it after a crash: a process manager such as PM2 or systemd, or a container platform.
+Why "reverse"? A normal proxy stands in front of the *visitors*. This one stands in front of the *servers*.
 
-## 6. The response
+## Stop 5: your code runs
 
-The answer goes back with a **status code** (200 success, 404 not found, 500 server error), headers and usually a body.
+Now the request reaches your backend, the code from the last note. It does what you already know: it looks at the path, reads the menu from the database and creates an answer.
 
-A useful clue: **502 Bad Gateway** from the proxy often means the proxy is fine but your application behind it is down or not answering.
+There is one new question: what if your program crashes at 3 a.m.? On a real server, a helper watches it and starts it again. It is called a **process manager**. If you use a hosting platform, the platform does this for you.
 
-## What has changed, and what has not
+## Stop 6: the answer goes back
 
-- **HTTP/2 and HTTP/3** are widely used. HTTP/3 runs over QUIC, which uses UDP, so the firewall must allow UDP 443 as well. Your application code usually does not change, because the proxy or platform handles it.
-- **Managed platforms** (such as Render, Railway, Fly.io or cloud container services) set up the certificate, proxy and restarts for you.
-- **Serverless and edge functions** run your code when a request arrives, sometimes close to the user.
-- A **CDN** or load balancer often sits before everything else to cache files and absorb traffic.
+The answer travels back through the same stops. Its **status code** tells the browser how it went. The first digit is the most important:
 
-The stops still exist. You just configure fewer of them yourself.
+| Code | Meaning | Who should act? |
+| --- | --- | --- |
+| **2**00 | Fine | Nobody |
+| **4**04 | "You asked for something I do not have" | The one who asked |
+| **5**00 | "I made a mistake" | The backend developer |
+| **5**02 | The reception desk says: "Nobody answers in that room" | The backend developer. The program is probably not running |
+
+## See the journey yourself
+
+Open any website and press **F12**. Choose the **Network** tab and reload the page. Click on the first line. You can see the address, the port, the status code and how long it took.
+
+## Do I have to set all this up?
+
+No, not at the beginning. Platforms such as **Render**, **Railway** and **Vercel** do stops 1 to 4 mostly for you. You give them your code, and they give you an `https://` address.
+
+So why learn it? Because one day something will not work, and then you must know **where to look**:
+
+| What you see | Look at |
+| --- | --- |
+| "This site can't be reached", and the page says that the address was not found | DNS |
+| "Your connection is not private" | The certificate |
+| It loads for a long time and then gives up | The firewall, or the server is off |
+| 502 | Your program is not running |
+| 500 | A mistake in your code. Read the logs |
+| 404 | The path is wrong |
+
+This table will save you many hours. Always check in this order, from the first stop to the last.
+
+## Two more names you will hear
+
+- A **load balancer** is used when you have several copies of your backend. It shares the visitors between them, like a waiter who fills all the tables equally.
+- A **CDN** keeps copies of your images and files in many countries, so they arrive faster.
+
+You can learn more about both in the *System Design* subject.
 
 ## Common mistakes
 
-- **Exposing the database to the internet.** Only your application should reach it.
-- **Debugging code when the request never arrived.** Check DNS, firewall and proxy, in order.
-- **Forgetting that `localhost` depends on where you are.** On the server it means the server, not your laptop.
+- **Searching for a mistake in the code when the request never arrived.** First look whether the server saw it.
+- **Opening the database port to the internet.** Only your backend should talk to the database.
+- **Sending a friend a `localhost` link.** On their computer, `localhost` means *their* computer.
 
 ## Check yourself
 
-1. Your domain points to the right IP, but the browser times out. Name two things to check.
-2. Why put a reverse proxy in front of an app instead of exposing port 3000?
-3. You see a 502 error. Which part do you investigate first?
+1. What does DNS do?
+2. Your friend can open your website, but the browser says "Your connection is not private". Which stop do you check?
+3. You see a 502. What is probably wrong?
+4. Why should the database port be closed?
+
+## Answers
+
+1. It turns a name such as `pizza.example.com` into an IP address, like an address book.
+2. Stop 2, HTTPS. The certificate has probably run out, or it belongs to another name.
+3. The reverse proxy is working, but your program behind it does not answer. Look whether it is running, and read its logs.
+4. Only the backend needs it. If it is open, strangers on the internet can try to log in to your database.

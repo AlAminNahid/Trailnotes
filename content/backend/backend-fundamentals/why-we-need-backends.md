@@ -1,125 +1,160 @@
 ---
 title: Why we need backends
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
-An application used by one person on one device can often work with no backend at all. A calculator does not need one. The moment people **share information**, or someone must **enforce rules**, you need a place that everyone uses and no single user controls.
+Does every app need a backend? No. A calculator on your phone works alone. But as soon as people **share** something, or somebody must **check the rules**, one phone is not enough. You need a place in the middle that everybody uses and nobody can cheat.
 
-## One tap on "like"
+## Think of two friends and a notebook
 
-You like a friend's photo, and a moment later your friend gets a notification. In between:
+Sara and Ali share a flat and write down who has paid for what. If each of them keeps **their own** notebook, the two notebooks soon say different things. Who is right?
 
-```text
-Your phone ── "like photo 42" ──▶ Backend
-                                    ├─ Who is this? (check the login)
-                                    ├─ May they see photo 42?
-                                    ├─ Already liked? Do not count twice
-                                    ├─ Save the like in the database
-                                    └─ Notify the owner ──▶ Friend's phone
-```
+The answer is simple: use **one notebook** and keep it in one place. Both can look at it, and both see the same.
 
-Your phone cannot do this alone. It does not hold your friend's data, and it cannot be allowed to edit it.
+A backend is that one notebook, with a careful person next to it who checks every entry.
 
-## The five reasons
+## The story of the last pizza
 
-### 1. Data that outlives a device
+One pizza is left. Sara and Ali both open the food app, and both phones say "1 pizza left". Both tap **Order** at nearly the same time.
 
-If data lives only on your phone, losing the phone loses the data. A backend keeps it in a database, so you can sign in from anywhere.
+**Without a backend,** each phone decides alone. Both say "Order accepted!", but there is only one pizza. One of them will be hungry and angry.
 
-### 2. Data that people share
+**With a backend,** both phones ask the same kitchen. The first one gets the pizza. The second one gets an honest answer: "Sorry, sold out."
 
-Messages, orders, bookings and leaderboards involve many users looking at the same facts. There must be one trusted copy.
+## See it in code
 
-### 3. Identity and permissions
-
-Two different questions:
-
-- **Authentication:** who are you?
-- **Authorization:** what are you allowed to do?
-
-Both must be decided somewhere the user cannot tamper with.
-
-### 4. Rules that must always hold
-
-"A seat can be sold once." "You cannot withdraw more than your balance." If the rule is checked only on the user's device, it is only a suggestion.
-
-### 5. Work that happens without you
-
-Sending a reminder at 8 a.m., processing a video or charging a subscription should not depend on anyone keeping a tab open.
-
-## The like button, in code
+Save this as `server.mjs` and start it with `node server.mjs`:
 
 ```js
 import { createServer } from "node:http";
 
-const sessions = { "token-sara": "sara", "token-ali": "ali" };
-const likes = new Map([["42", new Set()]]); // photo id -> who liked it
+let pizzasLeft = 1;                      // the one shared "notebook"
 
-createServer((req, res) => {
-  const send = (status, body) => {
-    res.writeHead(status, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(body));
-  };
+const server = createServer((request, response) => {
+  if (request.method === "POST" && request.url === "/order") {
+    if (pizzasLeft > 0) {
+      pizzasLeft = pizzasLeft - 1;
+      response.writeHead(200);
+      response.end("Order accepted");
+    } else {
+      response.writeHead(409);
+      response.end("Sorry, sold out");
+    }
+  } else {
+    response.writeHead(404);
+    response.end("Not found");
+  }
+});
 
-  const match = req.url.match(/^\/photos\/(\d+)\/like$/);
-  if (req.method !== "POST" || !match) return send(404, { error: "Not found" });
-
-  const token = (req.headers.authorization ?? "").replace("Bearer ", "");
-  const user = sessions[token];
-  if (!user) return send(401, { error: "Please sign in" });
-
-  const who = likes.get(match[1]);
-  if (!who) return send(404, { error: "No such photo" });
-
-  who.add(user); // a Set cannot hold the same user twice
-  send(200, { likes: who.size });
-}).listen(3000);
+server.listen(3000, () => console.log("The kitchen is open"));
 ```
 
+Now we need two customers. Save this as `customers.mjs`:
+
+```js
+const sara = await fetch("http://localhost:3000/order", { method: "POST" });
+console.log("Sara:", sara.status, await sara.text());
+
+const ali = await fetch("http://localhost:3000/order", { method: "POST" });
+console.log("Ali:", ali.status, await ali.text());
+```
+
+Leave the server running, open a **second** terminal and run:
+
 ```bash
-curl -X POST -H "Authorization: Bearer token-sara" http://localhost:3000/photos/42/like
+node customers.mjs
 ```
 
 ```text
-{"likes":1}
+Sara: 200 Order accepted
+Ali: 409 Sorry, sold out
 ```
 
-Send it again and the answer is still `1`. Send it without the header:
+There are two new things here:
 
-```bash
-curl -X POST http://localhost:3000/photos/42/like
-```
+- **`POST`** is the **method**. It tells the server what kind of request this is. `GET` means "show me something". `POST` means "here is something new, please do it". Opening a page in the browser is always a `GET`.
+- **`409`** is a status code that means "this does not fit with the current situation". Here, there is no pizza left.
+
+The most important line is `let pizzasLeft = 1`. The number exists **once**, on the server, and not on Sara's or Ali's phone. A real app keeps it in a database, so it is still correct after a restart.
+
+## The five reasons for a backend
+
+### 1. Your data survives
+
+If your photos are only on your phone and the phone falls into the sea, they are gone. If a backend has saved them, you log in on a new phone and everything is there.
+
+### 2. People can share
+
+Chats, shared documents, online games: everybody must see the **same** thing. That needs one shared place.
+
+### 3. Somebody must check who you are
+
+There are two different questions, and their names sound very similar:
+
+| Question | Name | In a hotel |
+| --- | --- | --- |
+| Who are you? | **Authentication** | You show your passport at the desk |
+| What may you do? | **Authorization** | Your key opens your own room, and not the others |
+
+First the backend finds out who you are. Then it decides what you may do. A customer may see their own orders. The restaurant owner may see all of them.
+
+### 4. The rules must count for everybody
+
+"One pizza can be sold only once." "You cannot spend more money than you have." If only your phone checks such a rule, a clever person can change the app on their phone and break it. The backend checks the rule for **everyone**.
+
+### 5. Work goes on while you sleep
+
+A reminder at 8 in the morning, a monthly bill, the preparation of a long video: this must happen even if your phone is off.
+
+## Follow one tap: "Like"
+
+Now you can understand what happens when you like a friend's photo:
 
 ```text
-{"error":"Please sign in"}
+Your phone: "I like photo 42"
+      |
+      v
+Backend:  1. Who is this?               (authentication)
+          2. May they see this photo?   (authorization)
+          3. Did they like it before?   (a rule: count only once)
+          4. Save it                    (the data survives)
+          5. Tell the owner             (sharing)
+      |
+      v
+Your friend's phone: "Sara likes your photo"
 ```
 
-Notice that the client never says "I am Sara". It presents a token, and the **server** works out who that is. A real application uses a proper login system and a database; the tokens and memory here are only for learning.
+One tap, and nearly all the reasons are there.
 
-## Do you always have to write one?
+## Do I have to build it myself?
 
-**Backend-as-a-service** products such as Supabase and Firebase give you a database, login and file storage ready to use. The backend still exists: someone else runs it, and you state the rules, such as "a user may edit only their own rows".
+Not always. Services such as **Supabase** and **Firebase** give you a ready-made backend with a database, login and file storage. It is like renting a kitchen with a cook.
 
-| Choose                       | When                                                     |
-| ---------------------------- | -------------------------------------------------------- |
-| A ready-made backend service | Standard features, small team, you want to move fast     |
-| Your own backend code        | Complex rules, several integrations, full control needed |
+| Take a ready-made backend when... | Write your own when... |
+| --- | --- |
+| You need the usual things: login, data, files | Your rules are special or complicated |
+| You want to be fast | You connect many other services |
+| Your team is small | You want full control |
 
-Many products use both. Payments, secret keys and complicated rules usually go into your own server code, or into server functions offered by the service.
-
-## From experience
-
-A backend is mostly about **data**: receiving it, checking it, storing it and handing it to the right people. When a new feature confuses you, ask what data moves, who may see it and what must never happen to it.
+Even with a ready-made backend, **you** must write the rules, such as "users may change only their own orders". If you forget them, strangers may be able to read everything.
 
 ## Common mistakes
 
-- **Trusting what the client says about itself**, such as a `userId` or `isAdmin` field in the request.
-- **Assuming a ready-made service is secure by default.** You still have to write the access rules.
-- **Building a backend for an app that needs none.** Every server must be paid for, watched and updated.
+- **Building a backend that nobody needs.** A calculator or a simple information page works without one.
+- **Believing the message.** If a request says "I am the owner", that proves nothing. The backend must check it.
+- **Thinking that a ready-made service is safe by itself.** You still have to write the rules.
 
 ## Check yourself
 
-1. Which of the five reasons apply to a ride-booking app?
+1. Does a note app that is used by one person on one phone need a backend? What if they want to see the notes on their laptop too?
 2. What is the difference between authentication and authorization?
-3. In the code, why is a `Set` used instead of a counter?
+3. In the pizza example, why is `pizzasLeft` on the server and not on the phones?
+4. You run `customers.mjs` a second time without restarting the server. What do you see?
+
+## Answers
+
+1. No, the phone alone is enough. With a laptop, yes: the notes must be in a place that both devices can reach.
+2. Authentication asks "who are you?". Authorization asks "what may you do?".
+3. So that there is only one number, and everybody uses it. With one number on each phone, both could sell the same pizza.
+4. Both get `409 Sorry, sold out`, because the only pizza is already gone. The server remembers this until it is restarted.

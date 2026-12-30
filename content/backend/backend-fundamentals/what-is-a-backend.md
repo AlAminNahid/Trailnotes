@@ -1,112 +1,174 @@
 ---
 title: What is a backend?
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
-A **backend** is the part of an application that runs on computers you control, away from the user. It waits for requests, decides what to do with them, works with the stored data and sends back an answer.
+A **backend** is the part of an app that you do not see. It runs on a computer somewhere else, waits for questions from the app, and sends back answers.
 
-The part the user sees and touches, such as a web page or a mobile app, is the **frontend**.
+The part you **do** see and touch, such as a web page or a mobile app, is called the **frontend**.
 
-## The mental model
+## Think of a restaurant
 
-Think of a restaurant. You sit at a table, read the menu and order. That is the frontend. The kitchen receives the order, checks what is available, cooks and sends the plate out. That is the backend.
+You sit at a table, look at the menu and order a pizza. A waiter takes your order to the kitchen. The kitchen checks whether there is any dough left, makes the pizza and sends it out.
 
-You never walk into the kitchen. You can only ask for things, and the kitchen decides what it will serve.
+| In the restaurant | In an app |
+| --- | --- |
+| The table and the menu | The **frontend**: what you see |
+| Your order | The **request** |
+| The kitchen | The **backend**: where the work happens |
+| The storeroom with the food | The **database**: where data is kept |
+| The pizza on your plate | The **response** |
 
-## Client and server
+One thing is important: **you never walk into the kitchen.** You can only ask. The kitchen decides what you get.
 
-Two words appear everywhere in backend work:
+## A real example
 
-- A **client** is whatever sends a request: a browser, a mobile app, a command line tool or even another server.
-- A **server** is a program that waits for requests and answers them.
+You open a food app and tap "Show menu". This is what happens:
 
-"Server" is used for two things: the program that listens, and the machine that program runs on. When it matters, say which one you mean.
+1. The app on your phone sends a message: "Please give me the menu."
+2. The backend receives the message.
+3. The backend reads the menu from the database.
+4. The backend sends the menu back.
+5. The app shows it on your screen.
 
 ```text
-Client  ── request  ──▶  Server  ──▶  Database
-Client  ◀── response ──  Server  ◀──  Database
+Your phone  ---- "give me the menu" ---->  Backend  ---->  Database
+Your phone  <--- pizza 8, soup 5 --------  Backend  <----  Database
 ```
 
-A conversation always has this shape: the client asks first, and the server answers. (Techniques for a server to push messages, such as WebSockets, still start with the client opening the connection.)
+It takes less than a second, so you do not notice it. Nearly every tap in nearly every app works like this.
 
-## Ports and protocols
+## Two words you will meet every day
 
-To reach a server program you need two things:
+- The **client** is the one who asks. It is usually a browser or a mobile app.
+- The **server** is the one who answers.
 
-- **An address**, which says which machine. You usually type a name such as `example.com`, which is turned into an IP address.
-- **A port**, which is a number that says which program on that machine. Ports 80 (HTTP) and 443 (HTTPS) are the standard ones for the web, so browsers leave them out of the address.
+The client always starts. The server waits, like a kitchen waiting for orders.
 
-Both sides must also speak the same **protocol**, an agreed set of rules for messages. Most web backends use **HTTP**, secured as **HTTPS**. You will also meet **WebSocket** for two-way live updates and **gRPC**, which is common between servers.
+People use the word "server" for two things: the **program** that answers, and the **computer** it runs on. Both are correct.
 
-## Your first backend
+## How does the client find the server?
 
-This is a complete backend in Node.js. Save it as `server.mjs` and run `node server.mjs`.
+It needs two pieces of information, just like a letter:
+
+- **The address** says which computer. For example, `example.com`.
+- **The port** is a number that says which program on that computer. Think of the address as a building and the port as the **room number**.
+
+In `http://localhost:3000/menu`, each part has a job:
+
+| Part | Meaning |
+| --- | --- |
+| `http` | The language that both sides speak. It is called **HTTP** |
+| `localhost` | The address. This special name means "my own computer" |
+| `3000` | The port, the room number |
+| `/menu` | What you want. It is called the **path** |
+
+On normal websites you see no port, because the browser knows the usual one: 443 for secure pages (`https`).
+
+## Build your first backend
+
+You need [Node.js](https://nodejs.org), which runs JavaScript outside the browser. Take the version marked **LTS**.
+
+Create a file with the name `server.mjs`:
 
 ```js
 import { createServer } from "node:http";
 
-const server = createServer((req, res) => {
-  if (req.method === "GET" && req.url === "/hello") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ message: "Hello from the backend" }));
-    return;
-  }
+// Our menu. A real app would keep it in a database.
+const menu = [
+  { name: "Pizza", price: 8 },
+  { name: "Soup", price: 5 },
+];
 
-  res.writeHead(404, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ error: "Not found" }));
+// This function runs once for every request.
+const server = createServer((request, response) => {
+  if (request.url === "/menu") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify(menu));
+  } else {
+    response.writeHead(404, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ error: "Not found" }));
+  }
 });
 
-server.listen(3000, () => console.log("Listening on http://localhost:3000"));
+server.listen(3000, () => console.log("Waiting on http://localhost:3000"));
 ```
 
-In a second terminal, act as the client:
+Start it in your terminal:
 
 ```bash
-curl http://localhost:3000/hello
+node server.mjs
 ```
+
+Now open `http://localhost:3000/menu` in your browser. You see:
 
 ```text
-{"message":"Hello from the backend"}
+[{"name":"Pizza","price":8},{"name":"Soup","price":5}]
 ```
 
-Read the program again. It **listens** on port 3000, **inspects** each request (its method and path) and **responds** with a status code and some data. Large backends do far more between those last two steps, but the shape is the same.
+You have just built a backend. Your browser was the client. To stop the server, press Ctrl+C in the terminal.
 
-`localhost` means "this same machine", so nobody else on the internet can use this address. Making it reachable by others is the subject of the next note.
+## What does the code do?
 
-## What a backend does all day
+Read it in small pieces:
 
-- **Serves data:** your profile, a list of products, search results.
-- **Accepts data:** a new comment, an upload, an order.
-- **Checks identity and permission:** who is asking, and are they allowed?
-- **Applies the rules** of the business: a discount, a stock limit.
-- **Stores things** so they are still there tomorrow.
-- **Talks to other services:** payments, email, maps.
+1. **`createServer(...)`** makes a server. The function inside is the "kitchen": it runs every time somebody asks for something.
+2. **`request`** is the question. `request.url` tells you what the client wants, here `/menu`.
+3. **`response`** is the answer that you send back.
+4. **`200`** and **`404`** are **status codes**, short numbers that say how it went. 200 means "all fine". 404 means "I do not have that".
+5. **`JSON.stringify(menu)`** turns the list into text, because only text or raw data can travel over the network. This text format is called **JSON**, and almost every backend uses it.
+6. **`listen(3000)`** says: "wait at port 3000".
 
-## Going deeper: where the server runs today
+Big backends have thousands of files, but they do the same three things: **listen, decide, answer**.
 
-A server was once almost always a machine you set up and looked after. Today your backend code commonly runs in one of these:
+## What does a backend do all day?
 
-| Where               | What you manage                                  | Good to know                                       |
-| ------------------- | ------------------------------------------------ | -------------------------------------------------- |
-| Virtual machine     | The operating system and everything above it     | Full control, more work                            |
-| Container           | A packaged copy of your app and its dependencies | Runs the same way on your laptop and in production |
-| Serverless function | Only your code                                   | The provider starts copies when requests arrive    |
+- **Gives data:** "Here is the menu."
+- **Takes data:** "I have saved your order."
+- **Checks who you are:** "Please log in first."
+- **Follows the rules:** "Sorry, the pizza is sold out."
+- **Remembers:** your order is still there tomorrow.
+- **Talks to other services:** it asks a payment company to charge your card.
 
-"Serverless" does not mean there are no servers. It means someone else operates them, and you cannot assume anything kept in memory will still be there for the next request.
+## Where does the backend run?
 
-## From experience
+While you learn, it runs on your own laptop. A real one must be on day and night, so it runs on a computer in a **data centre**. You rent it from a company. This is what people mean by "the cloud".
 
-When something is broken, ask two questions first: "Did the request reach the server?" and "What did the server answer?" Logs and status codes answer both, and they save hours of guessing.
+There are three common ways to rent. You do not need to choose now. Just know the names:
+
+| Name | Think of it as |
+| --- | --- |
+| **Virtual machine** | Renting an empty kitchen. You set up everything yourself |
+| **Container** | A food truck. Your app and everything it needs are packed together, so it works the same everywhere |
+| **Serverless** | A cook who comes only when there is an order. You bring the recipe (your code), and the company does the rest |
+
+"Serverless" still uses servers. You just do not look after them.
 
 ## Common mistakes
 
-- **Thinking a backend is a database.** The database stores data. The backend decides who may read or change it, and how.
-- **Thinking a backend needs a web page.** Many backends serve only mobile apps or other servers.
-- **Keeping important data in a variable.** It disappears when the program restarts.
+- **"The backend is the database."** No. The database is the storeroom. The backend is the kitchen that decides who gets what from it.
+- **"A backend needs a website."** No. Many backends only serve mobile apps.
+- **Keeping important data in a variable.** When the program stops, everything in its variables is gone. Important data belongs in a database.
+- **Changing the code and seeing no difference.** Stop the server and start it again.
 
 ## Check yourself
 
-1. In the restaurant picture, what plays the role of the database?
-2. Change the program so that `/time` returns the current time.
-3. You request `/bye` from the server above. Which status code comes back, and why?
+1. In the restaurant, what is the database?
+2. You open `http://localhost:3000/drinks` with the server above. What do you see, and which status code is it?
+3. Add a path `/hours` that answers with `{"open":"10:00","close":"22:00"}`.
+4. Who starts the conversation, the client or the server?
+
+## Answers
+
+1. The storeroom. It keeps things, but it does not decide anything.
+2. `{"error":"Not found"}` with status 404, because the code knows only `/menu`.
+3. Put this just above the line `} else {`, and restart the server:
+
+```js
+  } else if (request.url === "/hours") {
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ open: "10:00", close: "22:00" }));
+```
+
+4. The client. The server waits until somebody asks.

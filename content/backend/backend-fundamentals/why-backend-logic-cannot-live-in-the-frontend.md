@@ -1,128 +1,197 @@
 ---
 title: Why backend logic cannot live in the frontend
-reviewed: 2026-12-26
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
-It is a fair question. The user's device is a computer too, so why not let it talk to the database and do all the work?
+You may ask: "My visitor's phone is a computer too. Why don't I put everything there? Then I need no backend."
 
-Because frontend code runs on a device **you do not control**. Some logic can live there, but anything that must be trusted cannot.
+The answer is one sentence: **the visitor's device belongs to the visitor, not to you.** In the last note, you gave yourself 1000 pizzas with one line of code. This note shows what that means for a real shop.
 
-## 1. The user can change everything
+## Think of a shop without a cashier
 
-Anyone can open developer tools, edit the code or skip your page completely and send their own requests. Suppose a shop's server accepts whatever price it is given:
+Imagine a shop where customers write the price of each item on a piece of paper and put the money in a box. Most people are honest. But one writes "Television: 1 euro".
 
-```js
-// Unsafe: trusts the client
-const total = body.price * body.quantity;
+Would you run your shop like this? Of course not. You want a **cashier** who knows the real prices.
+
+The frontend is the shop window. The backend is the cashier.
+
+## Reason 1: visitors can change everything
+
+A pizza costs 8. The frontend sends an order to the backend, and in the order it says how much to pay:
+
+```json
+{ "item": "pizza", "quantity": 2, "price": 8 }
 ```
 
-Someone sends a price of 1. The correct version takes only _what_ the user wants, and looks up the price itself:
+A visitor can send **their own** message, without using your page at all. They write `"price": 1`. If the backend believes it, two pizzas cost 2 and not 16.
+
+The rule is: **the visitor says what they want. The backend decides what it costs.**
+
+### The safe version
+
+Save this as `server.mjs` and start it with `node server.mjs`:
 
 ```js
 import { createServer } from "node:http";
 
-const prices = { keyboard: 2500, mouse: 900 };
+// The real prices are here, on the server.
+const prices = new Map([
+  ["pizza", 8],
+  ["soup", 5],
+]);
 
-createServer(async (req, res) => {
-  const send = (status, body) => {
-    res.writeHead(status, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(body));
-  };
-  if (req.method !== "POST") return send(405, { error: "Use POST" });
+function calculateTotal(order) {
+  const price = prices.get(order.item);              // OUR price
+  if (price === undefined) {
+    throw new Error("We do not sell that");
+  }
+  if (!Number.isInteger(order.quantity) || order.quantity < 1) {
+    throw new Error("The quantity must be 1 or more");
+  }
+  return price * order.quantity;
+}
 
+const server = createServer(async (request, response) => {
   let text = "";
-  for await (const chunk of req) text += chunk;
+  for await (const part of request) text += part;    // collect the message
 
-  let order;
   try {
-    order = JSON.parse(text);
-  } catch {
-    return send(400, { error: "Invalid JSON" });
+    const total = calculateTotal(JSON.parse(text));
+    response.writeHead(200, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ total: total }));
+  } catch (error) {
+    response.writeHead(400, { "Content-Type": "application/json" });
+    response.end(JSON.stringify({ error: error.message }));
   }
+});
 
-  const { item, quantity } = order ?? {};
-  if (
-    !Object.hasOwn(prices, item) ||
-    !Number.isInteger(quantity) ||
-    quantity < 1
-  ) {
-    return send(400, { error: "Invalid order" });
-  }
-  send(200, { total: prices[item] * quantity });
-}).listen(3000);
+server.listen(3000, () => console.log("The shop is open"));
 ```
 
-```bash
-curl -d '{"item":"keyboard","quantity":2,"price":1}' http://localhost:3000
+Now we try to cheat. Save this as `cheat.mjs`:
+
+```js
+async function order(message) {
+  const answer = await fetch("http://localhost:3000", {
+    method: "POST",
+    body: JSON.stringify(message),
+  });
+  console.log(answer.status, await answer.text());
+}
+
+await order({ item: "pizza", quantity: 2, price: 1 });    // a false price
+await order({ item: "pizza", quantity: -5 });             // a strange quantity
+await order({ item: "car", quantity: 1 });                // not on the menu
 ```
+
+Run it in a second terminal with `node cheat.mjs`:
 
 ```text
-{"total":5000}
+200 {"total":16}
+400 {"error":"The quantity must be 1 or more"}
+400 {"error":"We do not sell that"}
 ```
 
-The extra `price` is simply ignored. Checking input in the frontend is still helpful, because it gives quick feedback, but it is for the user's convenience. The check that protects you is on the server.
+None of the tricks work:
 
-## 2. Secrets cannot be hidden
+- The false price is **ignored**. The backend looks up its own price.
+- The other two orders get status **400**, which means "your request is not correct".
 
-A payment provider's secret key, a database password or a signing key placed in frontend code is **published**. Obfuscating it only slows someone down. Secrets stay on the server, usually in environment variables or a secret manager.
+Look at `cheat.mjs` again. It has no page and no button. It talks directly to the backend. Everybody can do this, so your backend must be ready for it.
 
-Some keys are designed to be public, such as Supabase's publishable key. These are safe only because the access rules are enforced on the server side.
+### So is checking in the frontend useless?
 
-## 3. The browser is a sandbox
+No! It is **friendly**. If somebody forgets their email address, the page can tell them at once. But it is only a help for honest people. The check that **protects** you is in the backend. So check twice:
 
-A browser runs code from strangers, so it must protect the user. A web page cannot freely read your files, start programs or open raw network connections. That is good for users and limiting for backend work.
+| Check in the | Why |
+| --- | --- |
+| Frontend | To help the visitor quickly |
+| Backend | To protect your app |
 
-### CORS, precisely
+## Reason 2: you cannot hide secrets
 
-An **origin** is the scheme, host and port together: `https://shop.com` and `https://api.shop.com` are different origins.
+Your shop uses a payment company. To take money, you need a **secret key**, which is like the password of your shop.
 
-By default, JavaScript on one origin **may not read the response** from another. The other server can allow it with headers such as:
+If you put the key into the frontend, you send it to **every visitor**. They press F12 and read it. Making the code hard to read does not help, because a patient person will still find it.
+
+Secrets stay on the server. They are usually kept in **environment variables**, which are settings outside the code.
+
+**Good to know:** some keys *are* made for the frontend. Supabase, for example, has a [publishable key and a secret key](https://supabase.com/docs/guides/getting-started/api-keys). The publishable one may be seen by everyone, because it opens only what your rules allow. If you are not sure, treat a key as secret.
+
+## Reason 3: the browser is a closed playground
+
+Every day your browser runs code from strangers, on every website you visit. To protect you, it keeps this code in a closed playground, called a **sandbox**. A web page cannot simply read the files on your computer or start other programs.
+
+That is good for you as a visitor. But a backend often needs exactly these things: files, other programs, and direct connections to a database.
+
+### CORS in simple words
+
+You will meet this word soon, usually as a red error message.
+
+Your page is at `https://pizza.com`, and it asks for data from `https://weather.com`. The browser is careful. It asks the *weather* server: "May pizza.com read your answer?" If the weather server does not say yes, the browser **does not give the answer to your page**. That is a **CORS error**.
+
+The weather server says yes with one line in its answer:
 
 ```text
-Access-Control-Allow-Origin: https://shop.com
+Access-Control-Allow-Origin: https://pizza.com
 ```
 
-For some requests (for example a `DELETE`, or one with a JSON content type), the browser first sends a "preflight" `OPTIONS` request to ask permission, and does not send the real request if the answer is no. Simple requests are sent anyway; only reading the answer is blocked.
+Remember three things:
 
-So remember:
+1. The **browser** makes this check. It protects its user.
+2. Other programs, such as `cheat.mjs`, do not make this check. So CORS **does not protect your backend**.
+3. The solution is on the **server** that gives the answer. You cannot repair it in your page. If the other server is not yours, let **your backend** ask it, because backends have no CORS.
 
-- CORS does **not** stop `curl`, scripts or other servers. It is not a way to secure your API.
-- Your own backend can call another service without CORS getting in the way.
+(For some requests, the browser asks for permission *before* it sends them. This question is called a **preflight**. You may see it in the Network tab as `OPTIONS`.)
 
-## 4. Database connections
+## Reason 4: the database needs a guard
 
-A backend uses a **database driver** and keeps a **connection pool**: a set of open connections reused by many requests, because opening one is costly and a database allows only a limited number.
+Could the page talk to the database directly? Two problems:
 
-A browser cannot use these ordinary drivers, since it cannot open raw network connections. And thousands of users each connecting directly would exhaust the database. Most importantly, a database password in the browser would give everyone your data.
+- **The password.** The page would need the database password, and then every visitor would have it. They could read or delete everything.
+- **Too many guests.** A database can hold only a limited number of open connections, maybe a few hundred. With 10,000 visitors, each with their own connection, it would stop working.
 
-Some hosted services do let the frontend query data safely. It works because their server checks every request against the signed-in user's identity and your rules, such as **row level security**. The frontend is still not trusted.
+The backend solves both. It alone knows the password. And it keeps a small number of connections open and **shares** them between all visitors, like ten taxis that serve a whole town. This is called a **connection pool**.
 
-## 5. You cannot rely on the user's computer
+(Services such as Supabase let the frontend ask for data more directly. This is safe only because *their server* stands in between and checks your rules for every request.)
 
-Devices range from powerful desktops to old phones on weak networks. They close tabs, sleep and go offline. Heavy or essential work, such as generating a large report or charging a card, belongs on a machine you can monitor and scale.
+## Reason 5: you cannot count on the visitor's device
 
-## So what belongs where?
+Some visitors have a new computer. Others have an old phone with 5% battery on a train. They close the page in the middle of something, and the connection breaks.
 
-| Frontend               | Backend                       |
-| ---------------------- | ----------------------------- |
-| Layout and interaction | Login checks and permissions  |
-| Instant form hints     | Final validation of all input |
-| Temporary screen state | The trusted copy of data      |
-| Showing a price        | Deciding the price            |
+Important work, such as taking a payment or preparing a big report, must not depend on that. It belongs on a server that is always on.
 
-## From experience
+## So what goes where?
 
-Before shipping a feature, imagine a user who sends any request they like, in any order, as many times as they like. If your app stays correct, the logic is in the right place.
+Ask one question: **"What happens if a visitor changes this?"**
+
+- "Only their own screen looks different." → It may live in the **frontend**.
+- "They get money, data or rights that are not theirs." → It must live in the **backend**.
+
+| Frontend | Backend |
+| --- | --- |
+| **Shows** the price | **Decides** the price |
+| Hides the "Delete" button | Checks whether you **may** delete |
+| Says "this email looks wrong" | Checks everything again |
+| Remembers which tab is open | Saves the order |
 
 ## Common mistakes
 
-- **Hiding a button instead of checking permission.** The request can still be sent.
-- **Thinking CORS protects your API.** Authentication and authorization do that.
-- **Trusting an ID in the request.** Always check that this user may access that record.
+- **Hiding a button and calling it safe.** The visitor can still send the request. The backend must check it.
+- **"CORS protects my API."** No, it protects people who use a browser. Logins and permission checks protect your API.
+- **Trusting a number in the address.** Sara opens `/orders/7`, which is her order. Then she types `/orders/8`. Does she see Ali's order? The backend must check that the order is hers.
 
 ## Check yourself
 
-1. Name two ways to send a request without using your frontend.
-2. Why is a discount calculated only in JavaScript on the page a problem?
-3. Your frontend gets a CORS error, but `curl` works. Why?
+1. A visitor sends `"price": 1` for a pizza. What should the backend do?
+2. The page already checks the form. Why must the backend check again?
+3. Your page shows a CORS error, but `cheat.mjs` can read the same address. Why?
+4. A discount code gives 20% off. Which part shows the new price, and which part decides it?
+
+## Answers
+
+1. Ignore it, and use its own price for a pizza.
+2. A visitor can switch off the check in the page or send a message without the page. The frontend check helps people. The backend check protects you.
+3. The browser makes the CORS check, and `cheat.mjs` does not run in a browser. The server must allow your page.
+4. The frontend shows it. The backend checks that the code is real and calculates the price.
