@@ -1,6 +1,6 @@
 ---
 title: CSS units
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -96,7 +96,7 @@ A **fraction of the free space** in a CSS Grid. It is covered in the *CSS Grid* 
 
 ### Unitless numbers
 
-Some properties use plain numbers with no unit: `line-height: 1.6`, `opacity: 0.5`, `flex: 1`, `z-index: 10`. A zero never needs a unit either (`margin: 0`).
+Some properties use plain numbers with no unit: `line-height: 1.6`, `opacity: 0.5`, `flex: 1`, `z-index: 10`. A zero **length** needs no unit either (`margin: 0`). A zero **time** does (`transition-delay: 0s`), and so does a zero that you add inside `calc()` (`calc(100% - 0px)`).
 
 ## Doing maths: `calc()`, `min()`, `max()`, `clamp()`
 
@@ -106,11 +106,12 @@ CSS can calculate, even mixing units:
 .sidebar { width: calc(100% - 250px); }    /* the rest of the row after a 250px column */
 .box     { width: min(90%, 600px); }       /* the smaller of the two */
 .panel   { width: max(300px, 30%); }       /* the larger of the two */
-h1       { font-size: clamp(1.5rem, 4vw, 3rem); }
+h1       { font-size: clamp(1.5rem, 1rem + 2.5vw, 3rem); }
 ```
 
 - Spaces around `+` and `-` inside `calc()` are required (`calc(100% - 20px)`).
-- `clamp(minimum, preferred, maximum)` gives a value that **grows with the screen, but never below the minimum or above the maximum**. It is a favourite for headings that stay readable on any device with no media queries. In the example, the heading is `1.5rem` on a small phone, grows with the window width (4vw), and stops at `3rem`.
+- `clamp(minimum, preferred, maximum)` gives a value that **grows with the screen, but never below the minimum or above the maximum**. It is a favourite for headings that stay readable on any device with no media queries. In the example, the heading is `1.5rem` on a small phone, grows with the window width, and stops at `3rem`.
+- The middle value **mixes `rem` and `vw`** on purpose. A size in `vw` alone depends only on the window, so it does not grow properly when a reader zooms in or chooses larger text.
 
 ## Which unit when?
 
@@ -149,4 +150,12 @@ DevTools' **Computed** tab shows the final size in pixels for any unit you wrote
 
 ## Check yourself
 
-With the default 16px root font size, how many pixels is `1.5rem`? And how does `clamp(1rem, 3vw, 2rem)` behave on a very wide screen?
+1. With the default 16px root font size, how many pixels is `1.5rem`? And how does `clamp(1rem, 3vw, 2rem)` behave on a very wide screen?
+2. A `<ul>` with `font-size: 1.5em` sits inside another `<ul>` with the same rule, in a page of 16px. How big is the inner text?
+3. Why is `width: calc(100%-20px)` ignored?
+
+## Answers
+
+1. 24px. On a very wide screen, `3vw` is larger than the maximum, so the size stops at `2rem` (32px).
+2. 36px: 16 × 1.5 is 24, and 24 × 1.5 is 36. With `rem` it would stay 24px.
+3. The spaces around the minus sign are missing. Write `calc(100% - 20px)`.

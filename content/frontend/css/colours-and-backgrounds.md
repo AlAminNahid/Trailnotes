@@ -1,6 +1,6 @@
 ---
 title: Colours and backgrounds
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -71,6 +71,22 @@ color: hsl(210 80% 90%);     /* the same blue, very pale */
 ```
 
 To make a lighter or darker version of a colour, change just the lightness. That is why HSL is great for building a palette.
+
+### 5. OKLCH: `oklch(lightness chroma hue)`
+
+HSL has one weakness: its "lightness" is not what your eye sees. `hsl(60 100% 50%)` (yellow) looks far brighter than `hsl(240 100% 50%)` (blue), although both say 50%. **OKLCH** was designed to match human sight, so equal lightness really looks equal:
+
+```css
+color: oklch(60% 0.18 250);      /* a blue */
+color: oklch(60% 0.18 150);      /* a green that looks about as light */
+color: oklch(85% 0.08 250);      /* a pale version of the blue */
+```
+
+- **Lightness** goes from 0% (black) to 100% (white).
+- **Chroma** is how strong the colour is: 0 is grey, and most strong colours are between 0.1 and 0.3.
+- **Hue** is an angle, as in HSL, but the numbers are different: red is near 30, green near 145 and blue near 260.
+
+It is a very good choice for a whole palette, and all major browsers support it. Hex, RGB and HSL are still fine for everyday work. Use DevTools to convert between them.
 
 ### Transparency
 
@@ -174,4 +190,12 @@ Separate them with commas. The first one is on top:
 
 ## Check yourself
 
-You want a full-width banner with a photo that always fills the box and stays centred, with white text on top. Which background properties and values would you use?
+1. You want a full-width banner with a photo that always fills the box and stays centred, with white text on top. Which background properties and values would you use?
+2. You want a see-through black box with solid white text. Do you use `opacity: 0.5`?
+3. You have `hsl(210 80% 50%)` and need a paler version. Which number do you change?
+
+## Answers
+
+1. `background-image: url(...)`, `background-size: cover`, `background-position: center` and `background-repeat: no-repeat`. Add a dark gradient layer above the photo, so that the white text stays readable, and a `background-color` in case the photo does not load.
+2. No. `opacity` fades the text too. Use a colour with alpha: `background-color: rgb(0 0 0 / 50%)`.
+3. The last one, the lightness. For example, `hsl(210 80% 90%)`.

@@ -1,6 +1,6 @@
 ---
 title: Lists
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -123,4 +123,12 @@ With CSS, this plain list is turned into a horizontal menu bar. Using a list giv
 
 ## Check yourself
 
-Which type of list would you use for (a) the steps to reset a password, (b) the features of a phone, and (c) a glossary of terms?
+1. Which type of list would you use for (a) the steps to reset a password, (b) the features of a phone, and (c) a glossary of terms?
+2. You want a second list inside the item "Fruit". Where does the inner `<ul>` go?
+3. Why is a navigation menu often written as a `<ul>`?
+
+## Answers
+
+1. (a) `<ol>`, because the order matters. (b) `<ul>`, because it does not. (c) `<dl>`, because each term has a description.
+2. Inside the `<li>` of "Fruit", before its closing `</li>`. Only `<li>` elements may be direct children of a `<ul>` or `<ol>`.
+3. A menu is a list of links. The markup groups them, and a screen reader can say how many there are. CSS removes the bullets.

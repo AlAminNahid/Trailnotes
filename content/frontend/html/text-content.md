@@ -1,6 +1,6 @@
 ---
 title: Text content
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -141,4 +141,14 @@ While building a page, you often need placeholder text. In VS Code, type `lorem`
 
 ## Check yourself
 
-You write `<h4>` because you like the size of the text. What should you do instead, and why?
+1. You write `<h4>` because you like the size of the text. What should you do instead, and why?
+2. When do you use `<strong>`, and when only CSS `font-weight: bold`?
+3. You type ten spaces between two words, but the page shows one. Why?
+4. How do you show the text `<br>` on a page?
+
+## Answers
+
+1. Choose the heading by its **level** in the outline, and set the size with CSS. Screen readers and search engines use the levels to understand the page, so a skipped level is confusing.
+2. Use `<strong>` when the text is **important**, such as a warning. Use CSS when you only want it to look bold.
+3. HTML joins several spaces and line breaks into one space. Use CSS for spacing, or `<pre>` when the exact spaces matter.
+4. Write `&lt;br&gt;`. The entities stop the browser from reading it as a tag.

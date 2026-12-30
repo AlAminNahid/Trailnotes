@@ -1,6 +1,6 @@
 ---
 title: Cascade, inheritance and specificity
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -17,8 +17,14 @@ CSS works in a similar way.
 When two rules conflict, the browser compares them in this order:
 
 1. **Importance.** A declaration marked `!important` beats a normal one. (Avoid it.)
-2. **Specificity.** The rule with the more specific selector wins.
-3. **Order.** If importance and specificity are equal, the rule that comes **last** wins.
+2. **Inline styles.** A `style="..."` attribute beats the style sheets.
+3. **Layers.** If the project uses `@layer`, a later layer beats an earlier one, and styles outside every layer beat them all. (See *Modern CSS*. Until you use layers, skip this step.)
+4. **Specificity.** The rule with the more specific selector wins.
+5. **Order.** If everything above is equal, the rule that comes **last** wins.
+
+The browser stops at the first step that gives a winner. Most of your daily work happens in steps 4 and 5.
+
+Your own styles also beat the browser's built-in ones, however weak your selector is. That is why a plain `h1 { }` can change the default heading.
 
 The simplest case is order:
 
@@ -160,4 +166,14 @@ The paragraph is **crimson** (the specificity of `.title` beats `p`, which beat 
 
 ## Check yourself
 
-An element has `p.note` (0,1,1) and `#intro` (1,0,0) both setting `color`. Which colour is used, and does the order of the two rules in the file change the answer?
+1. An element has `p.note` (0,1,1) and `#intro` (1,0,0) both setting `color`. Which colour is used, and does the order of the two rules in the file change the answer?
+2. What is the score of `nav .menu a:hover`?
+3. You set `border: 1px solid red` on a `<div>`. Do the paragraphs inside get a border? What if you set `color: red`?
+4. A `.button` rule in no layer and a `#save` rule inside `@layer components` disagree. Which one wins?
+
+## Answers
+
+1. The colour from `#intro`. One ID beats any number of classes. The order does not matter, because it counts only when the scores are equal.
+2. (0, 2, 2): two in the class column (`.menu` and `:hover`) and two types (`nav` and `a`).
+3. No border, because `border` does not inherit. The text does become red, because `color` inherits.
+4. The `.button` rule. Styles outside every layer beat layered styles, and this is decided **before** specificity.

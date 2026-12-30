@@ -1,6 +1,6 @@
 ---
 title: What is HTML and how a web page works
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -147,4 +147,12 @@ Use comments to explain tricky parts, or to temporarily switch off a piece of co
 
 ## Check yourself
 
-In `<a href="https://example.com">Visit</a>`, which part is the element, the attribute and the content?
+1. In `<a href="https://example.com">Visit</a>`, which part is the element, the attribute and the content?
+2. What does HTML do, and what do CSS and JavaScript do?
+3. A friend writes `<p>Hello <strong>world</p></strong>`. What is wrong?
+
+## Answers
+
+1. The **element** is the whole thing, from `<a` to `</a>`. The **attribute** is `href="https://example.com"`. The **content** is `Visit`.
+2. HTML gives the page its structure and meaning. CSS decides how it looks. JavaScript makes it react and change.
+3. The tags cross each other. The one opened last must be closed first: `<p>Hello <strong>world</strong></p>`.

@@ -1,6 +1,6 @@
 ---
 title: Links and images
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -159,4 +159,14 @@ Here the `alt` text becomes the link text, so describe where the link goes.
 
 ## Check yourself
 
-You are writing `blog/post.html` and want to show `images/logo.png`, which sits next to the `blog` folder. What is the correct `src`?
+1. You are writing `blog/post.html` and want to show `images/logo.png`, which sits next to the `blog` folder. What is the correct `src`?
+2. What `alt` text do you give a photo of your team, and what do you give a decorative line?
+3. Why should an image have `width` and `height` attributes, even if CSS changes its size?
+4. What is wrong with "To see our prices, click here", with the link on "here"?
+
+## Answers
+
+1. `../images/logo.png`. The `..` goes up out of `blog`, and then the path goes down into `images`.
+2. The photo needs a real description, such as `alt="Our five team members in the office"`. The decorative line gets an empty `alt=""`, so screen readers skip it.
+3. They tell the browser the shape of the image before it arrives. The browser keeps the space free, and the text does not jump.
+4. "Here" means nothing on its own, and many screen reader users go through a list of links. Write "See our prices" and make those words the link.

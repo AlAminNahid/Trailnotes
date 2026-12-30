@@ -25,6 +25,7 @@ export const frontend: Roadmap = {
             { id: "links-and-images", title: "Links and images" },
             { id: "lists", title: "Lists" },
             { id: "tables", title: "Tables" },
+            { id: "project-recipe-page", title: "Project: recipe page" },
             { id: "forms-and-inputs", title: "Forms and inputs" },
             {
               id: "audio-video-and-embeds",
@@ -33,6 +34,10 @@ export const frontend: Roadmap = {
             { id: "page-layout", title: "Page layout" },
             { id: "semantic-html", title: "Semantic HTML" },
             { id: "accessibility-basics", title: "Accessibility basics" },
+            {
+              id: "project-sign-up-form",
+              title: "Project: accessible sign-up form",
+            },
             { id: "metadata-and-seo", title: "Metadata and SEO" },
             { id: "modern-html", title: "Modern HTML" },
           ],
@@ -47,6 +52,10 @@ export const frontend: Roadmap = {
             },
             { id: "selectors", title: "Selectors" },
             {
+              id: "pseudo-classes-and-pseudo-elements",
+              title: "Pseudo-classes and pseudo-elements",
+            },
+            {
               id: "cascade-inheritance-and-specificity",
               title: "Cascade, inheritance and specificity",
             },
@@ -54,6 +63,8 @@ export const frontend: Roadmap = {
             { id: "text-and-fonts", title: "Text and fonts" },
             { id: "the-box-model", title: "The box model" },
             { id: "css-units", title: "CSS units" },
+            { id: "css-variables", title: "CSS variables" },
+            { id: "project-profile-card", title: "Project: profile card" },
             { id: "display", title: "Display" },
             { id: "positioning", title: "Positioning" },
             { id: "flexbox", title: "Flexbox" },
@@ -62,17 +73,35 @@ export const frontend: Roadmap = {
               id: "responsive-design-and-media-queries",
               title: "Responsive design and media queries",
             },
+            { id: "common-layout-patterns", title: "Common layout patterns" },
             {
-              id: "pseudo-classes-and-pseudo-elements",
-              title: "Pseudo-classes and pseudo-elements",
+              id: "debugging-layouts-with-devtools",
+              title: "Debugging layouts with DevTools",
+            },
+            {
+              id: "project-navigation-and-hero",
+              title: "Project: responsive navigation and hero",
+            },
+            {
+              id: "project-pricing-page",
+              title: "Project: pricing page with Grid",
+            },
+            { id: "images-and-icons", title: "Images and icons in CSS" },
+            {
+              id: "shadows-filters-and-shapes",
+              title: "Shadows, filters and shapes",
             },
             {
               id: "transitions-and-transforms",
               title: "Transitions and transforms",
             },
             { id: "animations", title: "Animations" },
-            { id: "css-variables", title: "CSS variables" },
             { id: "modern-css", title: "Modern CSS" },
+            { id: "organising-css", title: "Organising CSS" },
+            {
+              id: "project-landing-page",
+              title: "Project: landing page with dark mode",
+            },
           ],
         },
       ],

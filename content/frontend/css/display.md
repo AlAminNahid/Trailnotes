@@ -1,6 +1,6 @@
 ---
 title: Display
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -16,7 +16,7 @@ Some furniture takes a whole wall (a sofa along the back, with nothing beside it
 
 A block element starts on a **new line** and stretches across the **full width** available. You can set its width, height, margin and padding on all sides.
 
-Block by default: `div`, `p`, `h1` to `h6`, `ul`, `li`, `section`, `header`, `form`.
+Block by default: `div`, `p`, `h1` to `h6`, `ul`, `section`, `header`, `form`. An `li` is almost the same: its value is `list-item`, which is a block with a bullet or number.
 
 ### `display: inline`
 
@@ -26,7 +26,7 @@ Inline by default: `span`, `a`, `strong`, `em`, `img` (technically a replaced in
 
 ### `display: inline-block`
 
-A mix of both: it flows **in a line** like inline, but you **can set width, height and margins** like a block. It is useful for buttons and small tags.
+A mix of both: it flows **in a line** like inline, but you **can set width, height and margins** like a block. It is useful for small tags and badges. `<button>` and `<input>` are inline-block already.
 
 ```css
 .tag {
@@ -117,7 +117,12 @@ These look similar, but they behave differently:
 - Use `visibility: hidden` to hide something but keep the layout from shifting.
 - Use `opacity: 0` for fade effects. Be careful, since an invisible element can still be clicked and tabbed to.
 
-The HTML `hidden` attribute is the same as `display: none`.
+The HTML `hidden` attribute works by giving the element `display: none`, but only as a **weak browser default**. Any `display` in your own CSS beats it:
+
+```css
+.menu { display: flex; }                      /* <nav class="menu" hidden> is now VISIBLE */
+[hidden] { display: none !important; }        /* a common one-line fix */
+```
 
 ## A hidden bonus: `display: contents`
 
@@ -134,4 +139,12 @@ The HTML `hidden` attribute is the same as `display: none`.
 
 ## Check yourself
 
-You want three small coloured badges in a row, each exactly 60px wide and 30px high. Which `display` value should the badge elements have, and why not `inline`?
+1. You want three small coloured badges in a row, each exactly 60px wide and 30px high. Which `display` value should the badge elements have, and why not `inline`?
+2. You add the `hidden` attribute to `<nav class="menu">`, but it stays visible. The CSS says `.menu { display: flex; }`. Why?
+3. You want to hide an element, but its space must stay empty. Which property do you use?
+
+## Answers
+
+1. `inline-block`, because `inline` ignores `width` and `height`. (Making the parent a flex container works, too.)
+2. `hidden` is only a weak browser default, and your own `display: flex` beats it. Add `[hidden] { display: none !important; }`.
+3. `visibility: hidden`. With `display: none` the space would disappear.

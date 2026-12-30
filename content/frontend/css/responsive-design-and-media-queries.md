@@ -1,6 +1,6 @@
 ---
 title: Responsive design and media queries
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -159,7 +159,7 @@ You can combine conditions with `and`, and list alternatives with a comma:
 Media queries make the layout **jump** at breakpoints. You can also make things change **smoothly** with `clamp()` and percentages:
 
 ```css
-h1 { font-size: clamp(1.75rem, 5vw, 3.5rem); }
+h1 { font-size: clamp(1.75rem, 1rem + 3vw, 3.5rem); }   /* rem + vw, so zoom still works */
 .section { padding: clamp(1rem, 4vw, 4rem); }
 ```
 
@@ -174,7 +174,7 @@ Good responsive pages combine both: a flexible layout that mostly adapts by itse
 
 ## Touch-friendly basics
 
-- Make buttons and links **big enough to tap**: at least about 44 by 44 pixels is a common guide.
+- Make buttons and links **big enough to tap**: about 44 by 44 pixels is a good aim. The accessibility standard, WCAG 2.2, sets a minimum of 24 by 24 at level AA.
 - Leave space between tappable things.
 - Do not hide important features behind hover. A phone has no hover.
 - Keep body text at least 16px.
@@ -191,4 +191,12 @@ Good responsive pages combine both: a flexible layout that mostly adapts by itse
 
 ## Check yourself
 
-In a mobile-first stylesheet, would you write `@media (min-width: 768px)` or `@media (max-width: 768px)` to add a two-column layout for larger screens? Why?
+1. In a mobile-first stylesheet, would you write `@media (min-width: 768px)` or `@media (max-width: 768px)` to add a two-column layout for larger screens? Why?
+2. Your media queries work in a narrow desktop window but not on a real phone. What is probably missing?
+3. How do you decide where to put a breakpoint?
+
+## Answers
+
+1. `min-width: 768px`. The phone layout is the default, and the query **adds** something when there is more room.
+2. The viewport meta tag: `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`.
+3. Start narrow and widen the window slowly. Put a breakpoint where the design starts to look bad, not at the size of a certain phone.

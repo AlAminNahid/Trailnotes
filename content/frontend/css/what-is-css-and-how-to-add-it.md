@@ -1,6 +1,6 @@
 ---
 title: What is CSS and how to add it
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -177,7 +177,7 @@ Changes in DevTools disappear when you reload, so copy the ones you like into yo
 
 ## Common mistakes
 
-- **A missing semicolon.** The browser may ignore the next line too, because the two lines join into one broken value.
+- **A missing semicolon.** Two lines join into one broken declaration, so the browser throws away **both**: the line without the semicolon and the line after it.
 - **A wrong file path** in `<link>`, so no styles load. Check the Network tab in DevTools for a 404.
 - **Typing a property wrong** (`colour`, `font-colour`). CSS silently ignores what it does not understand.
 - **Forgetting the dot** before a class name (`intro` instead of `.intro`).
@@ -186,4 +186,12 @@ Changes in DevTools disappear when you reload, so copy the ones you like into yo
 
 ## Check yourself
 
-You change `p { color: red; }` in your CSS file and refresh, but nothing changes. Name three things you would check.
+1. You change `p { color: red; }` in your CSS file and refresh, but nothing changes. Name three things you would check.
+2. Which of the three ways to add CSS should a real site with ten pages use, and why?
+3. In `h1 { color: navy; }`, which part is the selector, the property and the value?
+
+## Answers
+
+1. For example: is the `<link>` path right (look for a 404 in the Network tab)? Is the file saved and not an old cached copy? Is there a typing mistake, or does another rule win (look for a crossed-out line in the Styles panel)?
+2. An external file. One change updates all ten pages, the HTML stays clean, and the browser downloads the file only once.
+3. `h1` is the selector, `color` is the property and `navy` is the value.

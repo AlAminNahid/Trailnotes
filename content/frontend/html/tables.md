@@ -1,6 +1,6 @@
 ---
 title: Tables
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -146,4 +146,12 @@ Wide tables are a problem on phones. A common fix is to wrap the table in a scro
 
 ## Check yourself
 
-You have a timetable where "Lunch" stretches across all five day columns. Which attribute do you use, and on which element?
+1. You have a timetable where "Lunch" stretches across all five day columns. Which attribute do you use, and on which element?
+2. What does `scope="col"` do?
+3. A friend uses a table to put a menu next to the main text. What do you say?
+
+## Answers
+
+1. `colspan="5"` on the cell that contains "Lunch". That row then needs no other day cells.
+2. It says that a `<th>` is the heading of its **column**. A screen reader can then read the right heading with each cell.
+3. Tables are for data with rows and columns. For page layout, use CSS Grid or Flexbox. A layout table is confusing for screen readers and hard to fit on a phone.

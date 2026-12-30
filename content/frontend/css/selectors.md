@@ -1,6 +1,6 @@
 ---
 title: Selectors
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -65,7 +65,7 @@ Picks the one element with that `id`. It starts with a **hash**.
 }
 ```
 
-IDs must be unique on a page. In everyday styling, prefer **classes**, because IDs are very strong (see *Specificity*) and are hard to override.
+IDs must be unique on a page. In everyday styling, prefer **classes**, because IDs are very strong (see *Cascade, inheritance and specificity*) and are hard to override.
 
 ### Grouping: the comma
 
@@ -168,4 +168,12 @@ h2 + p { font-weight: bold; }           /* only the first paragraph after the h2
 
 ## Check yourself
 
-What is the difference between `div p` and `div > p`? Which one would colour a paragraph that sits inside a `section` inside a `div`?
+1. What is the difference between `div p` and `div > p`? Which one would colour a paragraph that sits inside a `section` inside a `div`?
+2. What do `.card .title` and `.card.title` select?
+3. Write a selector for every link that ends in `.pdf`.
+
+## Answers
+
+1. `div p` matches a `p` at **any depth** inside a `div`. `div > p` matches only **direct children**. Only `div p` colours the paragraph in the `section`.
+2. `.card .title` selects a `.title` **inside** a `.card`. `.card.title` selects one element that has **both** classes.
+3. `a[href$=".pdf"]`. The `$=` means "ends with".

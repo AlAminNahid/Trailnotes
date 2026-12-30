@@ -1,6 +1,6 @@
 ---
 title: Modern CSS
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
 
@@ -131,8 +131,15 @@ Instead of `left` and `right`, use **inline** (the reading direction) and **bloc
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation: none; transition: none; }
+  * { animation: none !important; transition: none !important; }
 }
+```
+
+The `light-dark()` function saves you a media query. It picks one of two colours, and it needs `color-scheme` to be set:
+
+```css
+:root { color-scheme: light dark; }
+body  { background: light-dark(#ffffff, #121212); color: light-dark(#222222, #eeeeee); }
 ```
 
 Good CSS adapts to the **person**: their colour scheme, motion settings, text size and contrast preferences. Combined with *CSS variables*, this is straightforward.
@@ -159,11 +166,66 @@ input[type="checkbox"] { accent-color: royalblue; }    /* tint the native checkb
 @layer components { .link { color: crimson; } }
 ```
 
-Later layers win over earlier ones, regardless of specificity. It is an advanced tool, mostly used in larger projects.
+Later layers win over earlier ones, regardless of specificity.
+
+**One surprise:** normal styles that are in **no** layer beat **all** the layers. So if you put half of your CSS in layers and forget the rest, the forgotten part always wins:
+
+```css
+@layer components { #save.button { color: white; } }
+button { color: black; }     /* no layer, so this wins, even against an ID */
+```
+
+This is useful with a library: put the library in a layer, and your own unlayered styles beat it easily. With `!important` the order is reversed, and the **earlier** layer wins. Layers are mostly used in larger projects.
+
+## 11. Better line breaks: `text-wrap`
+
+```css
+h1, h2 { text-wrap: balance; }   /* lines of similar length, no lonely last word */
+```
+
+`balance` is for short text such as headings. The browser ignores it for long paragraphs.
+
+## 12. The newest tools
+
+These are worth knowing, but check support before you depend on them. This is the state in December 2026:
+
+| Feature | What it does | Support |
+| --- | --- | --- |
+| **View transitions** | Animates the change between two states or two pages | All major browsers since late 2025 |
+| **`@scope`** | Limits rules to one part of the page | All major browsers since early 2026 |
+| **Scroll-driven animations** | Links an animation to the scroll position, with no JavaScript | Complete only in late 2026 |
+| **Anchor positioning** | Attaches a tooltip or menu to another element | Complete only in December 2026 |
+| **`if()`** | Chooses a value inside a declaration | Not in all browsers yet |
+
+Two short tastes:
+
+```css
+/* rules for img inside .card, but not inside .card-content */
+@scope (.card) to (.card-content) {
+  img { border-radius: 8px; }
+}
+
+/* a reading progress bar that follows the scroll */
+@supports (animation-timeline: scroll()) {
+  .progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 4px;
+    background: royalblue;
+    transform-origin: left;
+    animation: grow linear both;
+    animation-timeline: scroll();
+  }
+}
+
+@keyframes grow { from { transform: scaleX(0); } }
+```
+
+A feature that has just reached every browser is still missing for people who have not updated. Use it for a nice extra, never for something the page needs.
 
 ## Using new features safely
 
-- **Check support.** Features marked "Baseline" on MDN work in all major current browsers.
+- **Check support.** MDN shows a **Baseline** label. "Newly available" means that every major browser has it now. "Widely available" means that they have all had it for at least two and a half years, so it is safe for almost everyone.
 - **Add a fallback** for important features:
 
 ```css
@@ -216,4 +278,14 @@ img { max-width: 100%; height: auto; display: block; }
 
 ## Check yourself
 
-You want a product card to switch from stacked to side by side whenever **its own container** is wider than 400px, even in a narrow sidebar. Which two features do you need?
+1. You want a product card to switch from stacked to side by side whenever **its own container** is wider than 400px, even in a narrow sidebar. Which two features do you need?
+2. How do you give a border only to those cards that contain an image?
+3. You use nesting and write `&:hover` inside `.card`. What does it mean?
+4. A feature is "Baseline: newly available". Can you use it for the main menu of a shop?
+
+## Answers
+
+1. `container-type: inline-size` on the element around the card, and an `@container (min-width: 400px)` rule for the card.
+2. `.card:has(img) { border: 1px solid gray; }`.
+3. `.card:hover`. The `&` stands for the outer selector.
+4. Only with a fallback. Every major browser has it now, but some customers have not updated yet, and the menu must work for them. "Widely available" is the safer label.

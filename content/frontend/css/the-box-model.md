@@ -1,6 +1,6 @@
 ---
 title: The box model
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -172,4 +172,12 @@ Because of `border-box`, the card is exactly 300px wide, with 16px of inner spac
 
 ## Check yourself
 
-A box has `width: 200px; padding: 10px; border: 2px solid;` with the default `box-sizing`. How wide is it on screen? How wide would it be with `box-sizing: border-box`?
+1. A box has `width: 200px; padding: 10px; border: 2px solid;` with the default `box-sizing`. How wide is it on screen? How wide would it be with `box-sizing: border-box`?
+2. One paragraph has `margin-bottom: 30px` and the next one has `margin-top: 20px`. How big is the gap?
+3. You want space between a button's text and its edge. Is that padding or margin?
+
+## Answers
+
+1. 224px: 200 + 10 + 10 + 2 + 2. With `border-box` it is exactly 200px, and the content shrinks to 176px.
+2. **30px.** Vertical margins collapse into the larger one. They do not add up to 50.
+3. Padding, because the space is **inside** the border. The background colour fills it, too.

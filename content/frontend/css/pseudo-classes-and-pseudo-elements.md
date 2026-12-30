@@ -1,6 +1,6 @@
 ---
 title: Pseudo-classes and pseudo-elements
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -30,7 +30,8 @@ selector:pseudo-class { ... }
 | `:disabled` / `:enabled` | A form control is disabled, or not |
 | `:checked` | A checkbox or radio button is ticked |
 | `:required` / `:optional` | A form field is required, or not |
-| `:invalid` / `:valid` | The field fails or passes validation |
+| `:invalid` / `:valid` | The field fails or passes validation, **even before the user has typed** |
+| `:user-invalid` / `:user-valid` | The same, but only **after** the user has used the field |
 
 ```css
 a:hover { color: crimson; }
@@ -39,9 +40,11 @@ button:hover  { background: #0a58ca; }
 button:active { transform: scale(0.98); }
 
 input:focus-visible { outline: 3px solid dodgerblue; }
-input:invalid { border-color: red; }
+input:user-invalid { border-color: red; }
 input:checked + label { font-weight: bold; }
 ```
+
+**Why `:user-invalid`?** An empty `required` field is already invalid when the page loads. With `:invalid` the form shouts at people before they have typed anything. `:user-invalid` waits until they have had their turn.
 
 The last line uses the adjacent sibling combinator: "a `label` that comes right after a **checked** input".
 
@@ -164,4 +167,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 ## Check yourself
 
-You want every second row of a table to have a grey background. Which pseudo-class would you use?
+1. You want every second row of a table to have a grey background. Which pseudo-class would you use?
+2. Your `::before` rule has a size and a colour, but nothing appears. What is missing?
+3. Why is `:user-invalid` kinder than `:invalid`?
+4. Which items does `li:nth-child(3n+1)` match in a list of eight?
+
+## Answers
+
+1. `tr:nth-child(even)` (or `odd`, to start with the first row).
+2. The `content` property. Even an empty box needs `content: ""`. An empty box also needs `display: block` or `inline-block` before a width and height work.
+3. `:invalid` matches an empty required field as soon as the page loads. `:user-invalid` waits until the user has used the field.
+4. The 1st, 4th and 7th.

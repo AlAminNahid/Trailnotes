@@ -1,6 +1,6 @@
 ---
 title: CSS variables
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -79,6 +79,7 @@ This is the biggest use. Define the colours as variables, and **swap the values*
   --card: #f4f4f5;
 }
 
+/* used when the visitor's device is in dark mode */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #121212;
@@ -145,7 +146,18 @@ This is a neat way to link JavaScript logic (a colour picker, a slider, mouse po
 
 - You **cannot use a variable inside a media query condition**, such as `@media (min-width: var(--bp))`.
 - If a variable is invalid at the time of use (for example, `padding: var(--brand)` where `--brand` is a colour), the declaration becomes invalid, and the property falls back to its default or inherited value. It does not show an error.
-- By default, the browser does not know the **type** of a variable, so it cannot animate it smoothly. The `@property` rule can register a type for variables you want to animate, but this is an advanced feature.
+- By default, the browser does not know the **type** of a variable, so it cannot animate it smoothly. The `@property` rule registers a type, and then it can:
+
+```css
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.box { background: linear-gradient(var(--angle), navy, teal); transition: --angle 0.5s; }
+.box:hover { --angle: 180deg; }     /* the gradient turns smoothly */
+```
 
 ## Good habits
 
@@ -165,4 +177,14 @@ This is a neat way to link JavaScript logic (a colour picker, a slider, mouse po
 
 ## Check yourself
 
-Where would you define a variable so it can be used in every rule on the page? And how would you make `--accent` crimson only inside a `.warning` box?
+1. Where would you define a variable so it can be used in every rule on the page? And how would you make `--accent` crimson only inside a `.warning` box?
+2. What does `color: var(--text, #222)` do when `--text` is not defined?
+3. Why is `--color-primary` a better name than `--blue`?
+4. Does `@media (min-width: var(--tablet))` work?
+
+## Answers
+
+1. Define it on `:root`. Then write `.warning { --accent: crimson; }`. The new value applies to that box and to everything inside it.
+2. It uses the fallback, `#222`.
+3. It names the **role**. If the brand colour changes to green, `--color-primary` is still true, but `--blue` is not.
+4. No. Variables belong to elements, and a media query condition does not. Write the number itself.

@@ -1,6 +1,6 @@
 ---
 title: Metadata and SEO
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
 
@@ -78,9 +78,19 @@ Use it for thank-you pages, admin screens and test pages. (Note: `noindex` asks 
 The little icon on the browser tab:
 
 ```html
-<link rel="icon" href="/favicon.ico" />
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 <!-- the icon on an iPhone home screen -->
+```
+
+An SVG icon stays sharp at every size. Keep the `.ico` as a fallback.
+
+You can also colour the browser's own bar on some phones:
+
+```html
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
 ```
 
 ### Stylesheets and scripts
@@ -95,7 +105,9 @@ The `<head>` is also where you connect your other files:
 - `defer` downloads the script while the page is being read, and runs it **after** the HTML is parsed, in order. It is the usual choice.
 - `async` runs the script as soon as it arrives, in **any order**, which suits independent scripts such as analytics.
 
-Without either, a script in the head **stops the page** from loading until it has finished.
+- `<script type="module" src="app.js"></script>` loads a modern JavaScript module. Modules are **deferred automatically**, so they need no `defer`.
+
+Without any of these, a script in the head **stops the page** from loading until it has finished.
 
 ## Social previews: Open Graph
 
@@ -165,4 +177,12 @@ This is an advanced step, so it is fine to come back to it later.
 
 ## Check yourself
 
-Your site has ten pages, and they all have the title "Home". Which two problems does this cause, and how do you fix it?
+1. Your site has ten pages, and they all have the title "Home". Which two problems does this cause, and how do you fix it?
+2. You share a link in a chat, but no picture appears. Your tag is `<meta property="og:image" content="/cover.png">`. What is wrong?
+3. What is the difference between `defer` and `async`?
+
+## Answers
+
+1. Search engines cannot tell the pages apart in their results, and people cannot tell their tabs and bookmarks apart. Give each page its own title, such as "Contact | My Shop".
+2. The address is relative. Write the full address, such as `https://example.com/cover.png`.
+3. Both download the script without stopping the page. `defer` runs the scripts **in order, after** the HTML has been read. `async` runs each one **as soon as it arrives**, in any order.

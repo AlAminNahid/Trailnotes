@@ -1,6 +1,6 @@
 ---
 title: Text and fonts
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -157,4 +157,12 @@ h1, h2, h3 { line-height: 1.2; }
 
 ## Check yourself
 
-Why is `line-height: 1.6` usually better than `line-height: 24px`?
+1. Why is `line-height: 1.6` usually better than `line-height: 24px`?
+2. Why does a `font-family` list end with a word such as `sans-serif`?
+3. Which one line of CSS keeps an article comfortable to read on a very wide screen?
+
+## Answers
+
+1. `1.6` is multiplied by the font size of each element, so it still fits when the text gets bigger. `24px` stays the same, and large text would overlap.
+2. It is the safety net. If none of the named fonts is on the device, the browser uses its own font of that type.
+3. `max-width: 65ch`. It limits the lines to about 65 characters.

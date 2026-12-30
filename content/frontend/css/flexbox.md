@@ -1,6 +1,6 @@
 ---
 title: Flexbox
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -272,4 +272,12 @@ You will often use both: Grid for the page, and Flexbox inside each part.
 
 ## Check yourself
 
-You want a logo on the left and three links on the right of a header, all vertically centred. Which properties would you put on the header?
+1. You want a logo on the left and three links on the right of a header, all vertically centred. Which properties would you put on the header?
+2. You change `flex-direction` to `column`. Which property now centres the items horizontally?
+3. A long file name pushes a flex item out of its container. Which one line often fixes it?
+
+## Answers
+
+1. `display: flex` and `align-items: center`. Then put the three links in one group and use `justify-content: space-between` on the header, or put `margin-left: auto` on the first link.
+2. `align-items: center`. In a column the main axis runs down, so the cross axis runs from left to right.
+3. `min-width: 0` on the item, so it may become smaller than its content. Add `overflow-wrap: anywhere`, so the long word can break.

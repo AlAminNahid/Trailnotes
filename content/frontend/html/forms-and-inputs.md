@@ -1,6 +1,6 @@
 ---
 title: Forms and inputs
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -69,11 +69,11 @@ The `type` attribute changes what kind of data the field accepts, and on phones 
 | `number` | Numbers | Supports `min`, `max`, `step` |
 | `tel` | Phone numbers | Shows a phone keypad on mobile |
 | `url` | Web addresses | Checks the format |
-| `date`, `time` | Dates and times | A date picker |
+| `date`, `time`, `datetime-local` | A date, a time, or both | A date picker |
 | `search` | A search box | |
 | `checkbox` | Yes/no, or many choices | Several can be ticked |
 | `radio` | Choose exactly one | Radios with the same `name` form a group |
-| `file` | Uploading files | |
+| `file` | Uploading files | The form needs `enctype` (see below) |
 | `range` | A slider | |
 | `color` | A colour picker | |
 | `hidden` | Data the user does not see | Still submitted |
@@ -81,18 +81,36 @@ The `type` attribute changes what kind of data the field accepts, and on phones 
 ### Checkboxes and radio buttons
 
 ```html
-<p>Which languages do you know?</p>
-<label><input type="checkbox" name="lang" value="html" /> HTML</label>
-<label><input type="checkbox" name="lang" value="css" /> CSS</label>
-<label><input type="checkbox" name="lang" value="js" /> JavaScript</label>
+<fieldset>
+  <legend>Which languages do you know?</legend>
+  <label><input type="checkbox" name="lang" value="html" /> HTML</label>
+  <label><input type="checkbox" name="lang" value="css" /> CSS</label>
+  <label><input type="checkbox" name="lang" value="js" /> JavaScript</label>
+</fieldset>
 
-<p>Choose your level:</p>
-<label><input type="radio" name="level" value="beginner" /> Beginner</label>
-<label><input type="radio" name="level" value="expert" /> Expert</label>
+<fieldset>
+  <legend>Choose your level</legend>
+  <label><input type="radio" name="level" value="beginner" /> Beginner</label>
+  <label><input type="radio" name="level" value="expert" /> Expert</label>
+</fieldset>
 ```
+
+- The question goes in a **`<legend>`**, not in a plain paragraph. A screen reader then says the question together with the options. Otherwise a user may hear only "Beginner, radio button" and not know what is being asked.
 
 - For **radio buttons**, the **same `name`** puts them in one group, so choosing one un-chooses the others. Different names would let a user pick several.
 - Each option needs its own **`value`**, which is what the server receives when it is chosen. A checkbox without a `value` sends the word "on".
+
+### File uploads
+
+```html
+<form action="/profile" method="post" enctype="multipart/form-data">
+  <label for="photo">Profile photo</label>
+  <input id="photo" name="photo" type="file" accept="image/png, image/jpeg" />
+  <button type="submit">Upload</button>
+</form>
+```
+
+Without **`enctype="multipart/form-data"`** (and `method="post"`), the server receives only the **name** of the file and not the file itself. `accept` filters the file picker, but the server must still check the type and size.
 
 ## Dropdowns: `<select>`
 
@@ -152,12 +170,28 @@ Browsers can check input **before** the form is sent, using attributes:
 | `type="email"` | Must look like an email |
 
 ```html
-<input type="text" name="pin" required pattern="[0-9]{6}" title="Enter a 6 digit PIN" />
+<label for="pin">6 digit PIN</label>
+<input id="pin" name="pin" type="text" inputmode="numeric" required pattern="[0-9]{6}" title="Enter a 6 digit PIN" />
 ```
+
+`inputmode="numeric"` opens the number keypad on a phone. For PINs, codes and card numbers this is better than `type="number"`, which is meant for amounts and drops the leading zero in `012345` when it is treated as a number.
 
 If a rule fails, the browser shows a message and stops the form from being sent.
 
 > **Never rely on this alone.** Browser checks help honest users, but anyone can bypass them. **The server must always check the data again.**
+
+### An error message that everyone can use
+
+When you show your own message, connect it to its field:
+
+```html
+<label for="email">Email</label>
+<input id="email" name="email" type="email" aria-invalid="true" aria-describedby="email-error" />
+<p id="email-error">Enter an address like name@example.com</p>
+```
+
+- `aria-describedby` makes a screen reader read the message together with the field. It is also good for hints, such as "At least 12 characters".
+- `aria-invalid="true"` says that the field has a problem. Add it only when there is an error.
 
 ## GET and POST
 
@@ -166,7 +200,7 @@ If a rule fails, the browser shows a message and stops the form from being sent.
 
 ## Helpful extras
 
-- `autocomplete="email"` (and similar values) helps browsers fill in known details.
+- `autocomplete` helps browsers and password managers fill in the right details. Useful values are `name`, `email`, `tel`, `street-address`, `username`, `current-password` (when logging in), `new-password` (when signing up) and `one-time-code`.
 - `disabled` greys out a field and stops it being sent. `readonly` makes it uneditable but still sent.
 - `autofocus` puts the cursor in a field when the page loads. Use it carefully.
 
@@ -182,4 +216,14 @@ If a rule fails, the browser shows a message and stops the form from being sent.
 
 ## Check yourself
 
-A checkbox is written as `<input type="checkbox" id="agree">`. The form is submitted with the box ticked, but the server receives nothing about it. What is missing?
+1. A checkbox is written as `<input type="checkbox" id="agree">`. The form is submitted with the box ticked, but the server receives nothing about it. What is missing?
+2. A file upload form sends only the name of the file. What did you forget?
+3. You need a group of three radio buttons. How do you make sure that only one can be chosen, and how do you show the question?
+4. The form already has `required` and `type="email"`. Why must the server check the data again?
+
+## Answers
+
+1. The `name` attribute. The browser sends only fields that have a name. `id` is for labels, CSS and JavaScript.
+2. `enctype="multipart/form-data"` on the `<form>`, together with `method="post"`.
+3. Give all three the **same `name`** and different `value`s. Put them in a `<fieldset>`, with the question in its `<legend>`.
+4. Browser checks can be switched off or skipped by sending a request without your page. They help honest users, but they do not protect the server.

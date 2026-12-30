@@ -1,6 +1,6 @@
 ---
 title: Transitions and transforms
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -61,9 +61,31 @@ They describe how the speed changes during the transition.
 
 ### Which properties can transition?
 
-Only properties that have **values in between**: colours, sizes, opacity, transforms, shadows, and so on. A property that flips between named states, such as `display: none` to `block`, **cannot** be animated this way.
+Only properties that have **values in between**: colours, sizes, opacity, transforms, shadows, and so on. A property that flips between named states, such as `display: none` to `block`, has nothing in between, so by default it switches at once.
 
-For fading something in and out, transition `opacity` (and `visibility` or `pointer-events`) instead of `display`.
+### Fading in and out of `display: none`
+
+For years this needed JavaScript or a trick with `visibility`. Now two features solve it, and all major browsers have supported them since 2024:
+
+- **`allow-discrete`** lets `display` take part in a transition. The element stays visible until the fade-out has finished.
+- **`@starting-style`** says where the fade-in starts from, because an element that was `display: none` has no earlier style to start from.
+
+```css
+.panel {
+  display: none;
+  opacity: 0;
+  transition: opacity 0.3s, display 0.3s allow-discrete;
+}
+
+.panel.open {
+  display: block;
+  opacity: 1;
+
+  @starting-style { opacity: 0; }   /* begin the fade-in from here */
+}
+```
+
+An older browser just shows and hides the panel at once, which is a perfectly good fallback.
 
 ## Transforms
 
@@ -109,11 +131,26 @@ Transforms happen around a point, by default the centre of the element. Change i
 
 With `perspective` on the parent, you can rotate in 3D, as in a card flip:
 
+```html
+<div class="scene">
+  <div class="card">
+    <div class="face">Front</div>
+    <div class="face back">Back</div>
+  </div>
+</div>
+```
+
 ```css
-.scene { perspective: 800px; }
-.card  { transition: transform 0.6s; transform-style: preserve-3d; }
+.scene { perspective: 800px; width: 200px; height: 120px; }
+.card  { position: relative; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+.face  { position: absolute; inset: 0; backface-visibility: hidden; background: lightblue; }
+.back  { transform: rotateY(180deg); background: gold; }
 .scene:hover .card { transform: rotateY(180deg); }
 ```
+
+- `preserve-3d` keeps the two faces in the same 3D space as the card.
+- `backface-visibility: hidden` hides a face when it is turned away. Without it, you see the front in mirror writing.
+- Hover does not exist on a touch screen, so on a real page flip the card with a button.
 
 ## Putting them together: a hover card
 
@@ -157,12 +194,14 @@ Some people feel sick from large movements. Respect their system setting:
 }
 ```
 
+This is the strict version. A gentler one keeps colour and opacity fades and removes only the movement.
+
 Also, keep transitions **short** (about 0.15 to 0.4 seconds). Slow effects make a site feel sluggish.
 
 ## Common mistakes
 
 - **Putting `transition` only on `:hover`.** The effect then plays on the way in, but snaps back instantly. Put it on the base state.
-- **Trying to transition `display`.**
+- **Transitioning `display` without `allow-discrete`,** so the element disappears before the fade is seen.
 - **Animating `width`, `height`, `top` or `left`** instead of `transform`.
 - **Expecting a transform to move other elements.** It does not affect layout.
 - **Overwriting `transform`** when you add a second one, instead of combining them in one line.
@@ -171,4 +210,14 @@ Also, keep transitions **short** (about 0.15 to 0.4 seconds). Slow effects make 
 
 ## Check yourself
 
-You want a button to grow slightly when hovered, smoothly in 200 milliseconds. Which two rules do you write, and on which selectors?
+1. You want a button to grow slightly when hovered, smoothly in 200 milliseconds. Which two rules do you write, and on which selectors?
+2. Your card fades in smoothly on hover but snaps back at once. What did you do?
+3. A panel fades in from `display: none`. Which two features do you need?
+4. An element has `transform: rotate(10deg)`, and a hover rule adds `transform: scale(1.1)`. What happens on hover?
+
+## Answers
+
+1. `.button { transition: transform 200ms ease; }` and `.button:hover { transform: scale(1.05); }`.
+2. You wrote the `transition` in the `:hover` rule. Move it to the normal rule, so that it works in both directions.
+3. `allow-discrete` in the transition of `display`, and `@starting-style` for the first value of the fade-in.
+4. The rotation is lost, because the new `transform` **replaces** the old one. Write `transform: rotate(10deg) scale(1.1)`.

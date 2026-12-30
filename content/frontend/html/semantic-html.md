@@ -1,6 +1,6 @@
 ---
 title: Semantic HTML
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -157,4 +157,12 @@ A `<div>` has none of these, so you would have to rebuild them by hand, and many
 
 ## Check yourself
 
-A comment box on a blog post has the author, date and text, and could be shown on its own in a feed. Which element should wrap one comment?
+1. A comment box on a blog post has the author, date and text, and could be shown on its own in a feed. Which element should wrap one comment?
+2. How many visible `<main>` elements should a page have, and what goes inside?
+3. When is a `<div>` still the right choice?
+
+## Answers
+
+1. `<article>`, because the comment makes sense on its own. It can sit inside the `<article>` of the blog post.
+2. **One.** It holds the content that is special to this page, and not the header, menu or footer that every page repeats.
+3. When you need a box only for styling or layout, and no element describes its meaning.

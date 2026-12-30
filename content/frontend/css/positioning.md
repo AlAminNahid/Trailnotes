@@ -1,6 +1,6 @@
 ---
 title: Positioning
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -70,6 +70,8 @@ The element is taken out of the flow and positioned relative to the **browser wi
 
 Good for floating action buttons, cookie banners and always-visible headers.
 
+**The exception:** if an ancestor has a `transform`, `filter` or `perspective`, the element is fixed to **that ancestor** and not to the window, so it scrolls away with it. If a fixed element will not stay still, look for a `transform` above it.
+
 ### `sticky`
 
 A hybrid. The element behaves like `relative` (normal flow) until the user scrolls to a certain point, then it **sticks** like `fixed`, inside its parent.
@@ -133,7 +135,7 @@ Rules:
 | `static` | Yes | n/a | The default |
 | `relative` | Yes (keeps its space) | Its own normal position | Small nudges, and as a reference box |
 | `absolute` | No | Nearest positioned ancestor | Badges, popups, overlays inside a box |
-| `fixed` | No | The viewport | Floating buttons, fixed headers |
+| `fixed` | No | The viewport (or an ancestor with a `transform`) | Floating buttons, fixed headers |
 | `sticky` | Yes, until it sticks | The scroll container | Headers that stick while scrolling |
 
 ## Common mistakes
@@ -148,4 +150,14 @@ Rules:
 
 ## Check yourself
 
-A close button should sit in the top-right corner of a card. Which `position` value goes on the card, and which on the button?
+1. A close button should sit in the top-right corner of a card. Which `position` value goes on the card, and which on the button?
+2. A sticky heading does not stick. Name two things to check.
+3. A tooltip has `z-index: 9999` but is still covered by the next section. How is that possible?
+4. A `position: fixed` button scrolls away with the page. What do you look for?
+
+## Answers
+
+1. `position: relative` on the card, and `position: absolute; top: 8px; right: 8px;` on the button.
+2. Does it have an offset, such as `top: 0`? Does an ancestor have `overflow: hidden`, `auto` or `scroll`? Also check that its parent is tall enough for it to travel in.
+3. Its parent forms a **stacking context**, so the 9999 counts only inside that parent. Raise the parent, or move the tooltip out of it.
+4. An ancestor with `transform`, `filter` or `perspective`. The button is then fixed to that ancestor.

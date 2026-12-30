@@ -1,6 +1,6 @@
 ---
 title: Modern HTML
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 6
 ---
 
@@ -22,6 +22,13 @@ In the past, you had to build every cupboard and light switch yourself. Today th
 ```
 
 The `<summary>` is always visible. Clicking it opens or closes the rest. Add the `open` attribute to start it open. It works with the keyboard, and screen readers announce it as expandable. It is perfect for FAQs and "read more" sections.
+
+Give several `<details>` the **same `name`**, and only one of them stays open at a time, like radio buttons:
+
+```html
+<details name="faq"><summary>How long is delivery?</summary><p>Two to four days.</p></details>
+<details name="faq"><summary>Can I pay by card?</summary><p>Yes.</p></details>
+```
 
 ## `<dialog>`: pop-ups
 
@@ -47,6 +54,38 @@ A modal is a box that appears over the page and must be dealt with first. Before
 - `dialog.showModal()` opens it as a **modal**: the page behind it is dimmed and cannot be interacted with, keyboard focus moves into the dialog, and the **Esc** key closes it.
 - `dialog.close()` closes it. A `<form method="dialog">` closes the dialog when a button inside is pressed, and `dialog.returnValue` holds the button's `value`.
 - You style the dimmed background with the CSS `::backdrop` selector.
+- Give the dialog a name with `aria-labelledby`, pointing to its heading, so a screen reader announces what has opened.
+
+### Opening a dialog without JavaScript
+
+Since late 2025, all major browsers let a button **command** another element:
+
+```html
+<button commandfor="confirm" command="show-modal">Delete…</button>
+```
+
+`commandfor` holds the `id` of the target, and `command` says what to do (`show-modal`, `close`, or `toggle-popover` for a popover). Browsers that people have not updated for a year ignore it, so keep the small script above if the dialog is essential.
+
+## `popover`: menus and small panels
+
+A popover floats above the page but does **not** block it. It suits menus, hints and small panels:
+
+```html
+<button popovertarget="menu">Options</button>
+
+<div id="menu" popover>
+  <a href="/profile">Profile</a>
+  <a href="/settings">Settings</a>
+</div>
+```
+
+With no JavaScript, the button opens and closes the panel, a click outside closes it, **Esc** closes it, and it always appears above everything else, so there is no `z-index` fight. All major browsers have supported it since January 2025.
+
+| | `<dialog>` with `showModal()` | `popover` |
+| --- | --- | --- |
+| **Page behind it** | Blocked | Still usable |
+| **Closes on an outside click** | No, by default | Yes |
+| **Good for** | A decision that must be made | Menus, hints and small panels |
 
 ## `<picture>`, `srcset` and `sizes`: responsive images
 
@@ -86,7 +125,13 @@ Images and iframes far down the page do not need to be fetched until the user sc
 <iframe src="https://example.com/map" title="Map" loading="lazy"></iframe>
 ```
 
-Do **not** lazy-load the large image at the top of the page (the first thing users see), because that makes it appear *later*. Also keep `width` and `height` on images, so the page does not jump around as they load.
+Do **not** lazy-load the large image at the top of the page (the first thing users see), because that makes it appear *later*. Do the opposite and tell the browser that it is important:
+
+```html
+<img src="hero.jpg" alt="Our team at work" width="1200" height="600" fetchpriority="high" />
+```
+
+Use `fetchpriority="high"` for **one** image per page. If everything is urgent, nothing is. Also keep `width` and `height` on images, so the page does not jump around as they load.
 
 ## `data-*` attributes: store your own data in HTML
 
@@ -110,7 +155,8 @@ Values are always strings. They are handy for passing small bits of information 
 
 ```html
 <!-- Suggestions while typing, but the user may still type anything -->
-<input list="browsers" name="browser" />
+<label for="browser">Your browser</label>
+<input id="browser" list="browsers" name="browser" />
 <datalist id="browsers">
   <option value="Chrome"></option>
   <option value="Firefox"></option>
@@ -130,6 +176,8 @@ Values are always strings. They are handy for passing small bits of information 
 </template>
 ```
 
+- `<search>` wraps a search form or a set of filters, so screen reader users can jump straight to it: `<search><form>...</form></search>`.
+- The **`inert`** attribute switches off a whole part of the page. Nothing inside can be clicked, focused or read by a screen reader. It is useful for a menu that has slid off the screen.
 - `<progress>` shows how far a task has gone. `<meter>` shows a **measurement** in a known range (such as disk space used).
 - `<template>` holds markup that the browser parses but does not display, which JavaScript can copy into the page many times.
 
@@ -152,14 +200,20 @@ email.addEventListener("input", () => {
 - `input.validity` tells you what is wrong (`valueMissing`, `typeMismatch`, `tooShort`, and more).
 - `input.setCustomValidity("message")` sets your own error message. Pass an empty string to clear it.
 - `form.checkValidity()` returns `true` or `false`, and `form.reportValidity()` also shows the messages.
-- CSS can react with the `:invalid` and `:valid` selectors.
+- CSS can react with `:user-invalid` and `:user-valid`, which wait until the user has used the field.
 - Add `novalidate` to the `<form>` if you want to switch off the browser's own check and do it all yourself.
 
 Remember: this is for **comfort**. The server must still check everything again.
 
 ## Newer ideas worth knowing
 
-HTML keeps growing. Features such as the **`popover`** attribute (simple pop-up panels and menus without JavaScript) are being adopted by current browsers. Check their support before using them for something important. A good habit is to follow **MDN Web Docs** to see what is new.
+HTML keeps growing. This is the state in December 2026:
+
+- **Customizable `<select>`** lets you style the whole dropdown list with CSS. It is not in every browser yet, but the others simply show a normal `<select>`, so it is safe to try.
+- **`closedby="any"`** on a `<dialog>` closes it on an outside click. It has only just reached all major browsers.
+- **`hidden="until-found"`** hides text but lets the browser's "find in page" discover it. It is not in every browser yet.
+
+A good habit is to follow **MDN Web Docs** to see what is new. Its **Baseline** label tells you whether all major browsers support a feature.
 
 ## Good habits for modern HTML
 
@@ -180,4 +234,14 @@ HTML keeps growing. Features such as the **`popover`** attribute (simple pop-up 
 
 ## Check yourself
 
-You want an FAQ where each question expands to show its answer, with no JavaScript. Which two elements do you use, and which one is always visible?
+1. You want an FAQ where each question expands to show its answer, with no JavaScript. Which two elements do you use, and which one is always visible?
+2. How do you make sure that only one answer is open at a time?
+3. You need (a) a small options menu and (b) a "Delete this account?" question. Do you use `popover` or a modal `<dialog>`?
+4. Which image must never have `loading="lazy"`, and what can you add to it instead?
+
+## Answers
+
+1. `<details>` and `<summary>`. The `<summary>` is always visible.
+2. Give all the `<details>` elements the same `name`.
+3. (a) `popover`: it closes on an outside click and does not block the page. (b) A modal `<dialog>`: the user must decide before going on.
+4. The large image at the top of the page. Add `fetchpriority="high"`, so that the browser loads it early.

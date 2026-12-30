@@ -1,6 +1,6 @@
 ---
 title: CSS Grid
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -45,7 +45,7 @@ You write one size per column (and per row), separated by spaces.
 
 ### The `fr` unit
 
-`fr` means a **fraction of the free space**. `1fr 2fr` gives the second column twice the width of the first. Fixed sizes are taken out first, and the `fr` columns share what is left.
+`fr` means a **fraction of the free space**. `1fr 2fr` normally gives the second column twice the width of the first. Fixed sizes are taken out first, and the `fr` columns share what is left.
 
 ```css
 grid-template-columns: 1fr 2fr;         /* a third and two thirds */
@@ -61,6 +61,12 @@ grid-template-columns: repeat(3, minmax(100px, 1fr));  /* three columns, never n
 
 - `repeat(count, size)` saves you writing the same size many times.
 - `minmax(min, max)` gives a column a size range.
+
+**When a column refuses to shrink.** A `1fr` column never gets smaller than its content. One long word, code block or wide image can push the whole grid off the screen. `minmax(0, 1fr)` removes that hidden minimum:
+
+```css
+grid-template-columns: 220px minmax(0, 1fr);   /* the main column may shrink */
+```
 
 ### `gap`
 
@@ -160,6 +166,32 @@ If there are more items than the rows you defined, Grid creates extra rows. You 
 .grid { grid-auto-rows: minmax(120px, auto); }   /* at least 120px, taller if content needs it */
 ```
 
+`grid-auto-flow` decides **how** the automatic items are placed:
+
+- `row` (the default) fills one row after another.
+- `column` fills one column after another.
+- `dense` goes back and fills holes with later items. It looks tidy in a photo gallery, but the visual order may no longer match the HTML order.
+
+## Subgrid: lining up inside cards
+
+The parts of neighbouring cards often do not line up, because each card is its own grid. With `subgrid`, a card **borrows the rows of its parent**:
+
+```css
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  grid-row: span 3;                /* a title, a text and a button */
+  grid-template-rows: subgrid;     /* share those three rows with the other cards */
+}
+```
+
+Now a long title in one card makes the title row taller in **every** card, so all the texts and buttons line up. All major browsers have supported it since 2023.
+
 ## Grid or Flexbox?
 
 | Use **Grid** when... | Use **Flexbox** when... |
@@ -181,4 +213,14 @@ They work well together: **Grid for the big picture, Flexbox for the details** i
 
 ## Check yourself
 
-What does `grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))` do on a screen that is 650px wide with no gap?
+1. What does `grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))` do on a screen that is 650px wide with no gap?
+2. How many column lines does a grid with four columns have, and how does an item cover all of them?
+3. A code block makes your `1fr` column wider than the screen. What do you write instead of `1fr`?
+4. When do you choose Flexbox and not Grid?
+
+## Answers
+
+1. Three columns fit (3 × 200 = 600, but 4 × 200 = 800 is too much). They share the remaining 50px, so each is about 217px wide.
+2. Five lines. `grid-column: 1 / 5` covers all the columns, and `1 / -1` does the same without counting.
+3. `minmax(0, 1fr)`, so that the column may be smaller than its content. The code block itself then needs `overflow-x: auto`.
+4. When the items sit in one line and their content decides the size, such as a toolbar or a row of buttons.

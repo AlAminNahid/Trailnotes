@@ -1,6 +1,6 @@
 ---
 title: Audio, video and embeds
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -14,8 +14,8 @@ The `<audio>` and `<video>` elements are like putting a TV or a radio in your ro
 
 ```html
 <video controls width="640" poster="images/preview.jpg">
-  <source src="videos/intro.mp4" type="video/mp4" />
   <source src="videos/intro.webm" type="video/webm" />
+  <source src="videos/intro.mp4" type="video/mp4" />
   <track kind="captions" src="captions/intro.en.vtt" srclang="en" label="English" />
   Your browser does not support the video tag.
 </video>
@@ -26,7 +26,7 @@ The `<audio>` and `<video>` elements are like putting a TV or a radio in your ro
 | `controls` | Shows play, pause, volume and fullscreen buttons. Without it, there is no way to play, unless you use JavaScript. |
 | `width`, `height` | Size of the player. |
 | `poster` | An image shown before the video plays. |
-| `<source>` | A file to try. The browser uses the **first format it can play**, so you can offer several. |
+| `<source>` | A file to try. The browser uses the **first format it can play**, so put the **smaller file first** and the most widely supported one last. |
 | `<track>` | **Captions** or subtitles. |
 | Text inside | Fallback for very old browsers. |
 
@@ -45,8 +45,8 @@ Other useful attributes:
 
 ```html
 <audio controls>
-  <source src="audio/song.mp3" type="audio/mpeg" />
   <source src="audio/song.ogg" type="audio/ogg" />
+  <source src="audio/song.mp3" type="audio/mpeg" />
   Your browser does not support the audio element.
 </audio>
 ```
@@ -57,7 +57,7 @@ It works like `<video>`, but it shows only a small player bar.
 
 | Media | Common formats | Notes |
 | --- | --- | --- |
-| Video | **MP4** (H.264), **WebM** | MP4 plays almost everywhere. WebM is a good smaller alternative. |
+| Video | **MP4** (H.264), **WebM** | MP4 plays almost everywhere. WebM files are often smaller, so list WebM first and MP4 last. |
 | Audio | **MP3**, **AAC**, **OGG**, **WAV** | MP3 and AAC are very widely supported. |
 
 If you are unsure, an MP4 video and an MP3 audio file work in all modern browsers.
@@ -77,12 +77,14 @@ An **iframe** (inline frame) shows another web page inside a box on your page. T
   width="560"
   height="315"
   loading="lazy"
+  referrerpolicy="strict-origin-when-cross-origin"
   allowfullscreen
 ></iframe>
 ```
 
 - **`title`** is required for accessibility. It describes what is inside the frame.
 - **`loading="lazy"`** delays loading until the iframe is near the screen, which helps speed.
+- **`referrerpolicy`** decides how much of your page's address is sent to YouTube. The player wants to know which site it is on. If your site hides that completely, the video can fail with "Error 153".
 - **`allowfullscreen`** lets the user go fullscreen.
 
 To get this code for a YouTube video, click **Share** and then **Embed** under the video, and copy the snippet it gives you.
@@ -114,4 +116,12 @@ An iframe loads content you do not control. Keep in mind:
 
 ## Check yourself
 
-You want a short silent video to loop quietly in the background of your home page. Which attributes would you add to the `<video>` tag?
+1. You want a short silent video to loop quietly in the background of your home page. Which attributes would you add to the `<video>` tag?
+2. You offer a WebM and an MP4 version. Which `<source>` goes first, and why?
+3. Why does an `<iframe>` need a `title`?
+
+## Answers
+
+1. `autoplay muted loop playsinline`. Browsers normally allow autoplay only if the video is muted, and `playsinline` stops iPhones from going to fullscreen.
+2. WebM, if it is the smaller file. The browser takes the **first** format it can play, so an MP4 in first place would nearly always win. The MP4 at the end is the safety net.
+3. A screen reader announces the title, so the user knows what is inside the frame and can decide whether to enter it.

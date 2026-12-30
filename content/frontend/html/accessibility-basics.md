@@ -1,6 +1,6 @@
 ---
 title: Accessibility basics
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -26,7 +26,7 @@ It is also often a **legal requirement**, and good for business: more people can
 
 ## The most important habit: use the right HTML
 
-The next ten points cover most of what a beginner needs.
+The next eleven points cover most of what a beginner needs.
 
 ### 1. Set the page language
 
@@ -80,6 +80,26 @@ For long pages, add a **skip link** as the first thing in `<body>`, so keyboard 
 <main id="main">...</main>
 ```
 
+The link is hidden until it receives focus:
+
+```css
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 12px 16px;
+  background: white;
+  color: black;
+  transform: translateY(-200%);     /* moved off the screen */
+}
+
+.skip-link:focus { transform: translateY(0); }   /* the first Tab press shows it */
+```
+
+Do not hide it with `display: none`, because then the keyboard cannot reach it either.
+
+One more point: a **sticky header can cover the element that has focus**. `scroll-padding-top` on `html`, with the height of the header, keeps the focused element in view.
+
 ### 8. Check colour contrast
 
 Text must stand out from its background. The standard (WCAG level AA) asks for a contrast ratio of at least **4.5 to 1** for normal text, and **3 to 1** for large text. Light grey on white is the classic failure. Also, **never use colour alone** to show meaning, such as red for errors. Add text or an icon too.
@@ -110,9 +130,26 @@ Browser DevTools also show the contrast ratio when you pick a colour.
 
 Captions for video, a transcript for audio, and no content that flashes more than three times a second.
 
-### 10. Respect user settings
+### 10. Make targets big enough
+
+Small buttons are hard to hit for people with shaky hands, and for everybody on a moving bus. WCAG 2.2 asks for at least **24 by 24** CSS pixels, or enough empty space around a smaller target. **44 by 44** is a more comfortable size for the main buttons.
+
+### 11. Respect user settings
 
 Let text be resized, support zoom, and do not lock the page to one screen orientation. Avoid heavy animation for people who have asked for reduced motion.
+
+## The standard: WCAG
+
+The **Web Content Accessibility Guidelines** are the rules that most laws and companies point to. The current version is **WCAG 2.2** (2023), and it has three levels: **A** (the minimum), **AA** (the usual goal) and **AAA** (the strictest). When somebody says "the site must be accessible", they normally mean level AA.
+
+Version 2.2 added some rules that matter every day:
+
+- targets of at least 24 by 24 pixels,
+- a focused element must not be completely hidden, for example by a sticky header,
+- anything done by dragging must also work with simple clicks or taps,
+- logging in must not depend on a memory test or a puzzle, so let people **paste** passwords.
+
+You do not need to learn the whole document. Follow the points above, and look up the rest when you need it.
 
 ## ARIA: a last resort
 
@@ -153,4 +190,14 @@ A few safe, common uses:
 
 ## Check yourself
 
-A round "X" icon button closes a pop-up. It contains only the icon. What does a screen reader announce, and what do you add to fix it?
+1. A round "X" icon button closes a pop-up. It contains only the icon. What does a screen reader announce, and what do you add to fix it?
+2. Why is `<div onclick="save()">Save</div>` a bad button?
+3. A designer wants to remove the blue outline that appears around links. What do you answer?
+4. What size must a small icon button have at least, according to WCAG 2.2 level AA?
+
+## Answers
+
+1. It says only "button", or reads out the symbol, so the user does not know what it does. Add a name: `<button aria-label="Close">`, and hide the icon itself with `aria-hidden="true"`.
+2. You cannot reach it with Tab, Enter and Space do nothing, and a screen reader does not say that it is a button. A real `<button>` does all of this for free.
+3. The outline shows keyboard users where they are. You may **replace** it with a style that is just as clear, for example with `:focus-visible`, but not simply remove it.
+4. 24 by 24 CSS pixels, or enough free space around it. About 44 by 44 is more comfortable.

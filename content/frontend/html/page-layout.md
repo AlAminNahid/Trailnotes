@@ -1,6 +1,6 @@
 ---
 title: Page layout
-reviewed: 2026-12-20
+reviewed: 2026-12-30
 reviewEveryMonths: 12
 ---
 
@@ -14,12 +14,12 @@ Picture moving house with cardboard boxes. You put kitchen things in one box and
 
 ## Block and inline elements
 
-Every element is either **block** or **inline** by default. This decides how it sits on the page.
+Most elements behave as either **block** or **inline** by default. This decides how they sit on the page.
 
 | | Block elements | Inline elements |
 | --- | --- | --- |
 | **Behaviour** | Start on a **new line** and stretch to the **full width** available | Stay **inside the line** of text and take only the space they need |
-| **Examples** | `<div>`, `<p>`, `<h1>` to `<h6>`, `<ul>`, `<li>`, `<form>`, `<table>`, `<header>`, `<section>` | `<span>`, `<a>`, `<strong>`, `<em>`, `<img>`, `<button>`, `<input>` |
+| **Examples** | `<div>`, `<p>`, `<h1>` to `<h6>`, `<ul>`, `<form>`, `<header>`, `<section>` | `<span>`, `<a>`, `<strong>`, `<em>`, `<code>`, `<img>` |
 | **Can contain** | Blocks and inline elements | Mostly inline elements and text |
 
 ```html
@@ -28,6 +28,8 @@ Every element is either **block** or **inline** by default. This decides how it 
 ```
 
 The link and the bold text stay inside the first line of the paragraph, but each `<p>` starts on its own line. This is the difference in action.
+
+A few elements have a type of their own. `<button>` and `<input>` sit in the line like inline elements, but they accept a width and height. A `<li>` is a block with a bullet, and a `<table>` has its own table layout. CSS can change all of this with one property (see *Display*), so treat block and inline as a **starting point** and not as a law.
 
 ## `<div>`: a block-level box
 
@@ -119,4 +121,12 @@ A key point for beginners: **HTML alone does not put boxes side by side.** By de
 
 ## Check yourself
 
-You want to colour just the word "sale" inside the sentence "Big sale today". Should you wrap it in a `<div>` or a `<span>`? Why?
+1. You want to colour just the word "sale" inside the sentence "Big sale today". Should you wrap it in a `<div>` or a `<span>`? Why?
+2. Can two elements have the same `id`? Can they have the same class?
+3. What does `class="card featured"` mean?
+
+## Answers
+
+1. A `<span>`, because it stays inside the line. A `<div>` is a block, so it would push "sale" onto its own line (and a `<div>` is not allowed inside a `<p>`).
+2. An `id` must be **unique** on the page. A class can be used on as many elements as you like.
+3. The element has **two** classes, `card` and `featured`. The rules for both of them apply.
