@@ -6,7 +6,6 @@ export const aiEngineering: Roadmap = {
   description:
     "How LLMs work, prompting, apps with the API, RAG, tools and agents, evaluation, and going live safely.",
   icon: "ai",
-  status: "live",
   sections: [
     {
       id: "topics",

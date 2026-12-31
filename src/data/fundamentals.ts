@@ -6,7 +6,6 @@ export const fundamentals: Roadmap = {
   description:
     "The building blocks every programmer needs, from your first program to object oriented programming, the standard library and multi-file projects.",
   icon: "code",
-  status: "live",
   sections: [
     {
       id: "topics",

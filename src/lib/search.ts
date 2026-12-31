@@ -17,10 +17,9 @@ export function buildSearchIndex(
 ): SearchItem[] {
   const items: SearchItem[] = [];
   for (const roadmap of roadmaps) {
-    if (roadmap.status !== "live") continue;
     const base = `/roadmaps/${roadmap.slug}`;
     const written = new Set(noteKeys(roadmap.slug));
-    for (const section of roadmap.sections ?? []) {
+    for (const section of roadmap.sections) {
       if (section.kind === "topics") {
         for (const group of section.groups) {
           for (const topic of group.items) {

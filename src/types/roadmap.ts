@@ -41,7 +41,5 @@ export interface Roadmap {
   title: string;
   description: string;
   icon: RoadmapIcon;
-  status: "live" | "soon";
-  sections?: Section[];
-  planned?: string[];
+  sections: Section[];
 }

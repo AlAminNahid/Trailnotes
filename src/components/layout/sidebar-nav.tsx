@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Badge } from "@/components/ui/badge";
 import type { RoadmapSummary } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +23,6 @@ export function SidebarNav({
         {summaries.map((s) => {
           const href = `/roadmaps/${s.slug}`;
           const active = pathname === href;
-          const soon = s.status === "soon";
           return (
             <Link
               key={s.slug}
@@ -37,18 +35,8 @@ export function SidebarNav({
                   "bg-accent font-medium text-accent-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
-              <span
-                className={cn(
-                  "size-2 shrink-0 rounded-full",
-                  soon ? "bg-border" : "bg-primary/60",
-                )}
-              />
+              <span className="size-2 shrink-0 rounded-full bg-primary/60" />
               <span className="flex-1">{s.title}</span>
-              {soon && (
-                <Badge variant="secondary" className="text-[10px]">
-                  Soon
-                </Badge>
-              )}
             </Link>
           );
         })}

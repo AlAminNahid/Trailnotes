@@ -6,7 +6,6 @@ export const backend: Roadmap = {
   description:
     "How backends work, from first principles: servers, requests, data and trust.",
   icon: "server",
-  status: "live",
   sections: [
     {
       id: "topics",

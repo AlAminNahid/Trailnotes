@@ -2,7 +2,7 @@ import type { Roadmap, RoadmapIcon } from "@/types/roadmap";
 
 function countItems(roadmap: Roadmap, kind: "topics" | "problems") {
   let count = 0;
-  for (const section of roadmap.sections ?? []) {
+  for (const section of roadmap.sections) {
     if (section.kind !== kind) continue;
     for (const group of section.groups) count += group.items.length;
   }
@@ -18,7 +18,6 @@ export interface RoadmapSummary {
   title: string;
   description: string;
   icon: RoadmapIcon;
-  status: Roadmap["status"];
   topicCount: number;
   problemCount: number;
 }
@@ -29,7 +28,6 @@ export function summarise(roadmap: Roadmap): RoadmapSummary {
     title: roadmap.title,
     description: roadmap.description,
     icon: roadmap.icon,
-    status: roadmap.status,
     topicCount: countItems(roadmap, "topics"),
     problemCount: countItems(roadmap, "problems"),
   };
@@ -51,7 +49,7 @@ export function getNoteNeighbours(
   const written = new Set(noteKeys);
   const links: NoteLink[] = [];
   let current = -1;
-  for (const section of roadmap.sections ?? []) {
+  for (const section of roadmap.sections) {
     if (section.kind !== "topics") continue;
     for (const group of section.groups) {
       for (const topic of group.items) {

@@ -6,7 +6,6 @@ export const dsa: Roadmap = {
   description:
     "Theory first, then the practice problems that make it stick. Each problem links straight to LeetCode.",
   icon: "graph",
-  status: "live",
   sections: [
     {
       id: "theory",

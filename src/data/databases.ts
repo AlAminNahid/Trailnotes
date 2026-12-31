@@ -6,7 +6,6 @@ export const databases: Roadmap = {
   description:
     "SQL with PostgreSQL, good design, indexes and transactions, databases from TypeScript, then MongoDB and Redis.",
   icon: "database",
-  status: "live",
   sections: [
     {
       id: "topics",

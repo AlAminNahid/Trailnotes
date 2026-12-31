@@ -6,7 +6,6 @@ export const systemDesign: Roadmap = {
   description:
     "How large applications are planned: the building blocks, how they scale, and how to keep them safe.",
   icon: "layers",
-  status: "live",
   sections: [
     {
       id: "topics",

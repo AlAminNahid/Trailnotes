@@ -28,7 +28,7 @@ export function RoadmapView({
   roadmap: Roadmap;
   notes?: string[];
 }) {
-  const sections = roadmap.sections ?? [];
+  const sections = roadmap.sections;
 
   const [activeId, setActiveId] = useState(sections[0]?.id);
   const [query, setQuery] = useState("");

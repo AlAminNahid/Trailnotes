@@ -6,7 +6,6 @@ export const frontend: Roadmap = {
   description:
     "Everything that runs in the browser: HTML for structure, CSS and Tailwind for style, JavaScript and TypeScript for behaviour, and React and Next.js for building whole apps.",
   icon: "window",
-  status: "live",
   sections: [
     {
       id: "topics",
