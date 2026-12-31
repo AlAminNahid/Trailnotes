@@ -1,6 +1,7 @@
 import type { Roadmap } from "@/types/roadmap";
 import { backend } from "./backend";
 import { comingSoon } from "./coming-soon";
+import { databases } from "./databases";
 import { dsa } from "./dsa";
 import { frontend } from "./frontend";
 import { fundamentals } from "./fundamentals";
@@ -12,6 +13,7 @@ export const roadmaps: Roadmap[] = [
   systemDesign,
   frontend,
   backend,
+  databases,
   ...comingSoon,
 ];
 

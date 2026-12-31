@@ -16,13 +16,4 @@ export const comingSoon: Roadmap[] = [
       "Evaluation",
     ],
   },
-  {
-    slug: "databases",
-    title: "Databases",
-    description:
-      "SQL, modelling, indexing, transactions and when to pick NoSQL.",
-    icon: "database",
-    status: "soon",
-    planned: ["SQL", "Normalization", "Indexes", "Transactions", "NoSQL"],
-  },
 ];
