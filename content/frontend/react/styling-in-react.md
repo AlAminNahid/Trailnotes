@@ -129,7 +129,7 @@ For the beginning, a simpler way is enough: use `className` from outside only fo
 
 ## Ready-made components
 
-You do not have to build everything yourself. Difficult things such as menus, windows and calendars must also work with the keyboard and with screen readers. Good collections are **shadcn/ui** (it copies the code into your project, made with Tailwind), **Radix UI** and **React Aria**. Learn React first, and then look at them.
+You do not have to build everything yourself. Difficult things such as menus, windows and calendars must also work with the keyboard and with screen readers. Good collections are **shadcn/ui** (it copies the code into your project, made with Tailwind), **Radix UI** and **React Aria**. Learn React first. Later in this group, there is a whole note about shadcn/ui.
 
 ## Common mistakes
 

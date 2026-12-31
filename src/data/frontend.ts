@@ -4,7 +4,7 @@ export const frontend: Roadmap = {
   slug: "frontend",
   title: "Frontend Engineering",
   description:
-    "Everything that runs in the browser: HTML for structure, CSS and Tailwind for style, JavaScript and TypeScript for behaviour, and React for building whole apps.",
+    "Everything that runs in the browser: HTML for structure, CSS and Tailwind for style, JavaScript and TypeScript for behaviour, and React and Next.js for building whole apps.",
   icon: "window",
   status: "live",
   sections: [
@@ -280,7 +280,77 @@ export const frontend: Roadmap = {
               id: "structure-and-good-habits",
               title: "Structure and good habits",
             },
+            { id: "shadcn-ui", title: "shadcn/ui: ready-made components" },
             { id: "project-order-board", title: "Project: order board" },
+          ],
+        },
+        {
+          id: "nextjs",
+          title: "Next.js",
+          items: [
+            { id: "what-is-nextjs", title: "What is Next.js?" },
+            { id: "setting-up-nextjs", title: "Setting up Next.js" },
+            { id: "pages-and-layouts", title: "Pages and layouts" },
+            { id: "links-and-navigation", title: "Links and navigation" },
+            {
+              id: "dynamic-pages",
+              title: "Dynamic pages: one file for many addresses",
+            },
+            {
+              id: "styling-fonts-and-images",
+              title: "Styling, fonts and images",
+            },
+            { id: "project-cafe-website", title: "Project: café website" },
+            {
+              id: "server-and-client-components",
+              title: "Server and Client Components",
+            },
+            {
+              id: "loading-data-on-the-server",
+              title: "Loading data on the server",
+            },
+            {
+              id: "showing-something-while-people-wait",
+              title: "Showing something while people wait",
+            },
+            {
+              id: "remembering-results-with-use-cache",
+              title: 'Remembering results with "use cache"',
+            },
+            {
+              id: "error-and-not-found-pages",
+              title: 'Error and "not found" pages',
+            },
+            {
+              id: "search-and-filters-in-the-address",
+              title: "Search and filters in the address",
+            },
+            { id: "project-book-catalogue", title: "Project: book catalogue" },
+            { id: "working-with-a-database", title: "Working with a database" },
+            {
+              id: "server-actions",
+              title: "Server Actions: changing something",
+            },
+            {
+              id: "forms-with-checks",
+              title: "Forms with checks and messages",
+            },
+            { id: "refreshing-data", title: "Refreshing remembered data" },
+            { id: "route-handlers", title: "Route Handlers: your own API" },
+            {
+              id: "environment-variables",
+              title: "Environment variables and secrets",
+            },
+            { id: "login", title: "Login and permissions" },
+            { id: "proxy", title: "Proxy: before the page is reached" },
+            { id: "metadata-and-seo", title: "Metadata and SEO" },
+            { id: "making-it-fast", title: "Making it fast" },
+            { id: "testing-nextjs", title: "Testing a Next.js app" },
+            { id: "going-live", title: "Going live" },
+            {
+              id: "project-table-reservations",
+              title: "Project: table reservations",
+            },
           ],
         },
       ],
